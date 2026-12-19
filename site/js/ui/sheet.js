@@ -3,11 +3,10 @@
  * modifiers, bust, or type a score), then a review pane, then "Bank".
  * With the odds helper on, each player's pane also shows the chance the
  * next card busts them and how many of each card are left (odds.js), and
- * asks for the cards that leave the deck without scoring: the card that
- * bust them, action cards, and duplicates thrown away with a Second Chance.
+ * lets the scorer mark a Second Chance and the card that bust a player.
  */
 import * as R from '../rules.js';
-import { countSeen, deckLeft, handOdds, handsOut, keepFlipping, pct, riskLevel } from '../odds.js';
+import { deckNow, handOdds, keepFlipping, pct, riskLevel } from '../odds.js';
 import { S, dispatch, setDraft, save } from '../store.js';
 import { ICONS } from '../art.js';
 import { buzz } from '../sound.js';
@@ -62,7 +61,7 @@ function detail(e) {
 function currentDeck() {
   const d = S.draft;
   if (!S.prefs.odds || d.edit != null) return null;
-  return deckLeft(countSeen(handsOut(S.game, d.e, S.prefs.track, d.at)));
+  return deckNow(S.game, d.e, { carry: S.prefs.track, upto: d.at });
 }
 
 /** How the risk builds up if they keep flipping: 1, 2, 3 more cards, and before a Flip 7. */
@@ -75,14 +74,25 @@ function stepsRow(e, deck) {
   </div>`;
 }
 
+/** One line on what the count is based on, so a wrong assumption is easy to spot. */
+function deckLine(deck) {
+  const left = `About ${Math.round(deck.total)} cards left`;
+  const round = `round ${deck.since + 1}`;
+  const scope = !S.prefs.track ? 'counting this round only'
+    : deck.early ? `cards came round again in ${round}, so the deck was shuffled`
+    : deck.auto ? `the deck ran out in ${round} and was reshuffled`
+    : deck.since > 0 ? `shuffled in ${round}`
+    : 'counted from round 1';
+  return `<p class="oDeck">${left} · ${scope}${deck.rough ? ' · rougher, as some hands had no cards entered' : ''}
+    ${S.prefs.track ? '· <button id="reshuffle">Just shuffled?</button>' : ''}</p>
+    ${S.prefs.track && deck.early ? '<p class="oDeck">Shuffling every round? Switch off “Deck carries over between rounds” in Settings.</p>' : ''}`;
+}
+
 /** The odds panel for one player. */
 function oddsPanel(e, name, deck) {
   if (!deck || R.isTyped(e) || e.bust) return '';
-  const G = S.game;
   const o = handOdds(e, deck);
   const level = e.nums.length ? riskLevel(o.bust) : 'none';
-  const from = G.deckFrom || 0;
-  const scope = !S.prefs.track ? 'this round only' : from >= S.draft.at ? 'since the last shuffle' : `since round ${from + 1}`;
   const label = !e.nums.length ? 'chance of busting: no cards yet, so any card is safe'
     : o.saved ? `chance the next card busts ${esc(name)}: their Second Chance covers a duplicate`
     : `chance the next card busts ${esc(name)}`;
@@ -93,8 +103,7 @@ function oddsPanel(e, name, deck) {
     ${e.nums.length ? stepsRow(e, deck) : ''}
     ${o.saved && e.nums.length ? `<p class="oF7">${pct(o.dupe)} chance the next card uses up their Second Chance</p>` : ''}
     ${o.flip7 != null ? `<p class="oF7">★ ${pct(o.flip7)} chance the next card makes a Flip 7</p>` : ''}
-    ${deck.over.length ? `<p class="oWarn">More ${deck.over.join(', ')} entered than the deck holds, so it must have been reshuffled. <button id="reshuffle">Start counting again</button></p>`
-      : `<p class="oDeck">${deck.total} cards left · counted ${scope} · <button id="reshuffle">Deck reshuffled?</button></p>`}
+    ${deckLine(deck)}
   </section>`;
 }
 
@@ -105,25 +114,27 @@ function heldPicker(e, attr, isOn, label) {
 }
 
 /**
- * Cards that leave the deck without scoring, asked only when the odds helper
- * is on. None of these change the score.
+ * Extras for the odds helper, shown only when it is on. Neither changes the
+ * score. Action cards other than Second Chance are never asked for: the
+ * engine allows for them itself.
  */
 function extraCards(e) {
   let out = '';
   if (e.bust) {
-    out += `<div class="lbl2"><span>Which card bust them?</span></div>`;
+    out += `<div class="lbl2"><span>Which card bust them?<i class="legend">optional, sharpens the odds</i></span></div>`;
     out += e.nums.length ? heldPicker(e, 'data-bo', (n) => e.bustOn === n, 'The duplicate that bust them')
-      : '<p class="hint">Tap the number cards they had first, then the one they drew twice.</p>';
+      : '<p class="hint">Tap the number cards they had, then the one they drew twice.</p>';
   }
-  out += `<div class="lbl2"><span>Action cards<i class="legend">for the odds only, tap again to add more</i></span></div>
-    <div class="acts">${Object.entries(R.ACTIONS).map(([k, name]) => {
-      const n = e.acts[k];
-      return `<button class="act ${n ? 'on' : ''}" data-act="${k}" aria-label="${name} cards: ${n}. Tap to change">${name}${n ? `<b>${n > 1 ? '×' + n : '✓'}</b>` : ''}</button>`;
-    }).join('')}</div>`;
-  if (e.acts.second && e.nums.length) {
-    out += `<div class="lbl2"><span>Used their Second Chance on a…</span></div>`
-      + heldPicker(e, 'data-dup', (n) => e.dupes.includes(n), 'Duplicates thrown away with a Second Chance')
-      + `<p class="hint">${e.dupes.length >= e.acts.second ? 'Second Chance used.' : 'Not used yet, so a duplicate won\'t bust them.'}</p>`;
+  const used = e.dupes.length >= e.second;
+  out += `<div class="lbl2"><span>Second Chance</span></div>
+    <div class="acts">
+      <button class="act ${e.second ? 'on' : ''}" data-sc="toggle" aria-pressed="${e.second > 0}">${e.second ? `Has a Second Chance ✓${e.second > 1 ? ` ×${e.second}` : ''}` : 'Got a Second Chance'}</button>
+      ${e.second && used && e.second < R.SECOND_CHANCES ? '<button class="act" data-sc="more">Got another one</button>' : ''}
+    </div>`;
+  if (e.second && e.nums.length) {
+    out += `<div class="lbl2"><span>Used it on a…</span></div>`
+      + heldPicker(e, 'data-dup', (n) => e.dupes.includes(n), 'The duplicate they threw away with the Second Chance')
+      + `<p class="hint">${used ? 'Second Chance used.' : 'Not used yet, so a duplicate won\'t bust them.'}</p>`;
   }
   return out;
 }
@@ -159,7 +170,7 @@ export function renderSheet(moved = false) {
       <div class="lbl2"><span>${e.bust && S.prefs.odds ? 'Number cards they had' : `Number cards kept (${e.nums.length}/7)`}${deck ? '<i class="legend">small number = left in deck</i>' : ''}</span>${e.nums.length || e.mods.length || e.x2 || e.bust ? '<button id="clr">Clear</button>' : ''}</div>
       <div class="cards ${e.bust && !S.prefs.odds ? 'dim' : ''} ${deck ? 'withOdds' : ''}">${Array.from({ length: R.MAX_CARD + 1 }, (_, k) => {
         const held = e.nums.includes(k);
-        const left = deck ? deck.nums[k] : null;
+        const left = deck ? Math.round(deck.nums[k]) : null;
         const aria = deck ? `${k}, ${left} left in the deck, ${pct(left / deck.total)} chance next${held ? ', would bust' : ''}` : `${k}`;
         return `<button class="c ${held ? 'on' : ''}" data-n="${k}" style="--hue:${NUM_HUE[k]}" aria-pressed="${held}" aria-label="${aria}">${k}${deck ? `<small class="left ${held && left ? 'risk' : ''}">${left}</small>` : ''}</button>`;
       }).join('')}</div>
@@ -194,11 +205,13 @@ const curEntry = () => S.draft.e[S.draft.cur];
 
 /** What the odds helper's "?" explains. */
 export const ODDS_HELP = `<p>The Flip 7 deck has 94 cards: 79 number cards (one 0, one 1, two 2s, three 3s and so on up to twelve 12s), 6 modifiers (+2, +4, +6, +8, +10 and ×2) and 9 action cards (three each of Freeze, Flip Three and Second Chance).</p>
-  <p>Every card that has left the deck is taken out: the cards each player kept, the card that bust someone, duplicates thrown away with a Second Chance, and action cards. The bust chance is the number of cards left that match one the player holds, divided by all the cards left. For example, if one 12 is out, 11 of the twelve 12s are left, so a player holding that 12 has an 11 in 93 chance of drawing another.</p>
-  <p>The big number is for the next card only. The risk builds up quickly if they keep flipping, because each safe card they draw adds another number they could duplicate. The row underneath shows the chance of busting within 1, 2 or 3 more cards (a Flip Three forces 3), and before reaching a Flip 7. For example, holding 12, 11 and 10 at the start of a game: 33% on the next card, 58% within two, 76% within three. In those, modifiers and action cards drawn count as safe flips.</p>
-  <p>A player holding an unused Second Chance can't bust on their next card, so their bust chance shows 0%, with the chance they'll use it up.</p>
-  <p>The real deck is only reshuffled when it runs out, so by default the count includes earlier rounds. Tap <b>Deck reshuffled?</b> when the dealer reshuffles, to start counting again. You can switch this off in Settings to count this round only.</p>
-  <p>It's only as good as what's entered: a card nobody enters is counted as still in the deck. Enter the bust card and action cards for the best figures.</p>`;
+  <p><b>The big number</b> is the chance the next card busts this player: the cards left that match one they hold, out of all the cards left. If one 12 is out, 11 of the twelve 12s are left, so a player holding it has about an 11 in 93 chance of drawing another.</p>
+  <p><b>If they keep flipping.</b> The risk builds up fast, because every safe card adds another number they could match. The row underneath shows the chance of busting within 1, 2 or 3 more cards (a Flip Three forces 3), and before reaching a Flip 7. Holding 12, 11 and 10 at the start of a game: 33% on the next card, 58% within two, 76% within three.</p>
+  <p><b>What's left in the deck.</b> Every number and modifier entered is taken out, in this round and earlier ones, because the real deck is only reshuffled when it runs out. The app works out for itself when the deck has run out and starts again from a full deck, less the cards on the table. If you shuffle early, tap <b>Just shuffled?</b>. If you shuffle every round, switch off <b>Deck carries over between rounds</b> in Settings.</p>
+  <p><b>Action cards</b> aren't entered. About one card in ten is one, and the app allows for that.</p>
+  <p><b>Second Chance.</b> Mark it when a player gets one: they can't bust on their next card, so it shows 0% with the chance they'll use it up.</p>
+  <p><b>Busts.</b> Leave the busted player's cards in and, if you like, tap the one that bust them. If you don't, the app shares the missing card between the numbers they held.</p>
+  <p>It was checked against thousands of simulated games played to the official rules. With every card entered, players bust as often as the app says: when it shows 34%, it happens 34% of the time.</p>`;
 
 $('strip').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-p]');
@@ -210,7 +223,7 @@ $('pane').addEventListener('click', (ev) => {
   const b = ev.target.closest('button');
   if (!b) return;
   if (b.id === 'oddsInfo') return infoBox('How the odds work', ODDS_HELP);
-  if (b.id === 'reshuffle') { dispatch({ t: 'shuffle' }); toast('Counting from a fresh deck'); T.sfx.chime(); renderSheet(); return; }
+  if (b.id === 'reshuffle') { dispatch({ t: 'shuffle' }); toast('Counting from a freshly shuffled deck'); T.sfx.chime(); renderSheet(); return; }
   const e = curEntry();
   if (b.id === 'clr') { Object.assign(e, R.blankEntry()); T.sfx.untap(); }
   else if (b.id === 'untype') { e.manual = ''; }
@@ -235,15 +248,13 @@ $('pane').addEventListener('click', (ev) => {
   } else if (b.dataset.x2) { e.x2 = !e.x2; T.sfx.tap(); }
   else if (b.dataset.bust) { e.bust = !e.bust; if (e.bust) { T.sfx.bust(); buzz(60); } else { e.bustOn = null; T.sfx.untap(); } }
   else if (b.dataset.bo != null) { const k = +b.dataset.bo; e.bustOn = e.bustOn === k ? null : k; T.sfx.tap(); }
-  else if (b.dataset.act) {
-    const k = b.dataset.act;
-    e.acts[k] = (e.acts[k] + 1) % (R.ACTION_COPIES + 1);
-    if (k === 'second') e.dupes = e.dupes.slice(0, e.acts.second);
-    if (e.acts[k]) T.sfx.tap(); else T.sfx.untap();
-  } else if (b.dataset.dup != null) {
+  else if (b.dataset.sc === 'toggle') {
+    if (e.second) { e.second = 0; e.dupes = []; T.sfx.untap(); } else { e.second = 1; T.sfx.tap(); }
+  } else if (b.dataset.sc === 'more') { e.second = Math.min(R.SECOND_CHANCES, e.second + 1); T.sfx.tap(); }
+  else if (b.dataset.dup != null) {
     const k = +b.dataset.dup;
     if (e.dupes.includes(k)) e.dupes = e.dupes.filter((x) => x !== k);
-    else if (e.dupes.length < e.acts.second) e.dupes.push(k);
+    else if (e.dupes.length < e.second) e.dupes.push(k);
     else e.dupes = [...e.dupes.slice(1), k];
     T.sfx.tap();
   }

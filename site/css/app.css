@@ -204,7 +204,7 @@ td.note{text-align:left;padding:18px;position:static}
 .typed input{width:110px;border:3px solid transparent;background:var(--card);color:var(--ink);border-radius:14px;padding:8px 12px;min-height:50px;font:700 22px var(--fd);text-align:center}
 .typed button{min-height:44px;padding:0 10px;color:var(--ink);font-weight:900;text-decoration:underline;text-underline-offset:3px}
 .dim{opacity:.3;pointer-events:none;filter:grayscale(.6)}
-.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .act{border:3px solid var(--line);font:700 15px/1.1 var(--fd);min-height:56px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .act.on{background:var(--sun);color:#2a1530;border-color:transparent;box-shadow:0 4px 0 var(--sunSh)}
 .act b{font-size:13px}
@@ -307,9 +307,8 @@ td.note{text-align:left;padding:18px;position:static}
 .oSteps b{font:700 19px var(--fd);color:var(--ink)}
 .oSteps .risk-high b{color:var(--bustInk)}
 .oF7{margin:6px 0 0;font-weight:900;color:var(--f7Ink);font-size:14px}
-.oDeck,.oWarn{margin:6px 0 0;font-size:13px;font-weight:700;color:var(--soft)}
-.oWarn{color:var(--bustInk)}
-.oDeck button,.oWarn button{min-height:44px;padding:0;color:var(--ink);font-weight:900;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.oDeck{margin:6px 0 0;font-size:13px;font-weight:700;color:var(--soft)}
+.oDeck button{min-height:44px;padding:0;color:var(--ink);font-weight:900;text-decoration:underline;text-underline-offset:3px;font-size:13px}
 .legend{display:block;font-style:normal;font-weight:700;font-size:12px}
 .cards.withOdds .c{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .c .left{font:800 11px var(--fb);color:var(--soft);margin-top:3px}

@@ -17,13 +17,13 @@
  *
  * Entry (one player's hand in one round):
  *   { nums: [3,7,11], mods: [4], x2: false, bust: false, manual: "",
- *     acts: { freeze: 0, flip3: 0, second: 1 }, bustOn: null, dupes: [7] }
+ *     second: 1, dupes: [7], bustOn: null }
  *   manual: "" = scored from cards; a digit string = score typed in directly.
- *   The last three never change the score. They record cards that left the
- *   deck without scoring, so the odds helper can count them (odds.js):
- *   acts    action cards that ended up in front of this player this round
- *   bustOn  the duplicate number that bust them (null if not known or no bust)
+ *   The last three never change the score. They are only for the odds
+ *   helper (odds.js), and all are optional:
+ *   second  Second Chance cards this player was given this round
  *   dupes   duplicate numbers they threw away by using a Second Chance
+ *   bustOn  the duplicate number that bust them (null if not known or no bust)
  */
 
 /** Number cards run 0..12. */
@@ -36,16 +36,15 @@ export const FLIP7_BONUS = 15;
 export const FLIP7_CARDS = 7;
 /** Allowed win targets; 200 is the official rule. */
 export const TARGETS = [100, 150, 200, 250, 300];
-/** Action cards: three copies of each. Keys are what Entry.acts stores. */
-export const ACTIONS = { freeze: 'Freeze', flip3: 'Flip Three', second: 'Second Chance' };
-export const ACTION_COPIES = 3;
+/** There are three Second Chance cards in the deck. */
+export const SECOND_CHANCES = 3;
 /** Player colours. Only these are accepted, so a colour is always safe to put in CSS. */
 export const COLORS = ['#ff7a3d', '#4d8cf5', '#9b6cf0', '#20b487', '#ef4a8a', '#e8a400', '#18a6c0', '#7d8c2a', '#c0563e', '#5a6bd8', '#d65ab4', '#3e9e5a'];
 
 export const LIMITS = { players: 12, name: 18, rounds: 300, manual: 999 };
 
 /** A fresh, empty hand. */
-export const blankEntry = () => ({ nums: [], mods: [], x2: false, bust: false, manual: '', acts: { freeze: 0, flip3: 0, second: 0 }, bustOn: null, dupes: [] });
+export const blankEntry = () => ({ nums: [], mods: [], x2: false, bust: false, manual: '', second: 0, dupes: [], bustOn: null });
 
 /** A fresh game with no players. */
 export const newGame = () => ({ players: [], target: 200, rounds: [], started: false, done: false, deckFrom: 0 });
@@ -121,14 +120,13 @@ export function sanitizeEntry(raw) {
   }
   e.x2 = raw.x2 === true;
   e.bust = raw.bust === true;
-  if (raw.acts && typeof raw.acts === 'object') {
-    for (const k of Object.keys(ACTIONS)) e.acts[k] = clampInt(raw.acts[k], 0, ACTION_COPIES);
-  }
+  // Version 5.1 kept this as acts.second.
+  e.second = clampInt(raw.second ?? raw.acts?.second, 0, SECOND_CHANCES);
   const card = (n) => Number.isInteger(n) && n >= 0 && n <= MAX_CARD;
   // A duplicate always matches a card the player holds.
   if (e.bust && card(raw.bustOn) && e.nums.includes(raw.bustOn)) e.bustOn = raw.bustOn;
   if (Array.isArray(raw.dupes)) {
-    for (const n of raw.dupes) if (card(n) && e.nums.includes(n) && e.dupes.length < e.acts.second) e.dupes.push(n);
+    for (const n of raw.dupes) if (card(n) && e.nums.includes(n) && e.dupes.length < e.second) e.dupes.push(n);
   }
   if (raw.manual !== '' && raw.manual != null && /^\s*\d{1,4}\s*$/.test(String(raw.manual))) {
     e.manual = String(clampInt(raw.manual, 0, LIMITS.manual));
@@ -188,7 +186,8 @@ export function sanitizeGame(raw) {
  *   { t: 'undo',    at }               remove the last round (`at` = current round count)
  *   { t: 'rematch' }                   clear scores, keep players
  *   { t: 'lobby' }                     back to the setup screen
- *   { t: 'shuffle' }                   the deck was reshuffled (odds helper restarts its count)
+ *   { t: 'shuffle' }                   the deck was reshuffled early (the odds helper works out the usual
+ *                                      reshuffle, when the deck runs out, by itself)
  *
  * `at` makes bank/undo idempotent: a double tap, or a stale round sheet left
  * open, is rejected as 'stale' instead of creating a duplicate round.

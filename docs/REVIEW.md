@@ -1,5 +1,63 @@
 # Review log
 
+## Version 5.3 (December 2026): odds engine audit and rebuild
+
+**Why.** The figures still didn't feel right in play. This time the engine was tested against full games, not against its own assumptions.
+
+**How it was audited**
+- The deck and rules were re-checked against the publisher's rulebook: 94 cards (79 numbers, 6 modifiers, 9 action cards), finished rounds set aside, and a reshuffle only when the deck runs out, with cards in front of players left where they are.
+- A new simulator, `tools/odds_calibration.mjs`, plays whole games with those rules. It shares no code with the engine and holds the real pile as a list of cards.
+- Before every card it compares what the app would show with the true chance from the real pile, and records whether the player bust.
+
+**What it found in 5.2**
+
+| Finding | Effect |
+|---|---|
+| The core sum was right. With every card entered, the first deck matched the truth exactly. | None |
+| **The deck runs out about once or twice a game (around round five), and the app only knew if someone tapped "Deck reshuffled?" at that moment.** Otherwise it kept counting a deck that no longer existed. | After a reshuffle the figures were 12 points out on average, nearly always too low. It showed 34% where players really bust 38.5% of the time, and often showed about 0% |
+| Action cards were counted as still in the deck unless each one was entered. | Figures too low, and worse as the deck ran down |
+| The compounding figures gave up when the pile ran out part-way through. | Too low near the end of a deck |
+
+Overall, 5.2 was more than 10 points out on 24% of cards.
+
+**What changed**
+- **The engine works out reshuffles itself** (`deckNow`). It walks the rounds in order. When a round needs more cards than the pile had, the pile ran out during that round, so it starts again from a full deck less the cards on the table.
+- **Action cards are no longer entered.** The pile is assumed to hold them in the usual proportion. The Freeze and Flip Three buttons are gone, which also means fewer taps.
+- **A bust with no card picked** shares the duplicate between the numbers the player held. Picking it is now optional.
+- **Only cards actually entered can prove a reshuffle.** Guessed cards are worked out afresh from the latest counts each time. An earlier draft let a wrong guess trigger a false reshuffle; the simulator caught it (the "shuffled early" prompt was appearing in up to 19% of official-rules play, now under 0.5%).
+- **A bust with no cards, or a typed score,** takes a typical hand out evenly and marks the figures as rougher.
+- **Keep-flipping figures** carry on into the reshuffled deck when the pile runs out.
+- **Early shuffles:** a "Just shuffled?" button, a clearer setting ("Deck carries over between rounds"), and a prompt to switch it off when cards keep coming round again too soon.
+- The odds panel now says what the count is based on, for example "About 92 cards left · the deck ran out in round 5 and was reshuffled".
+
+**Before and after** (3,000 simulated games, about 540,000 cards, every card entered, nobody telling the app about reshuffles)
+
+| | 5.2 | 5.3 |
+|---|---|---|
+| Average gap from the true chance | 6.5 points | 0.5 points |
+| After the first reshuffle | 11.9 points | 0.5 points |
+| More than 10 points out | 23.7% of cards | 0.3% of cards |
+| When the app showed 24% | bust 27.4% | bust 24.3% |
+| When the app showed 34% | bust 38.5% | bust 33.7% |
+| When the app showed 44% | bust 47.1% | bust 44.4% |
+
+The remaining half-point gap is the action cards: nobody at the table knows how many are left either.
+
+**Other checks**
+
+| Check | Result |
+|---|---|
+| Keep-flipping figures, by making simulated players flip on (16,000 hands) | Shown 15.1%, 31.4%, 46.9% for 1, 2, 3 cards; happened 15.5%, 31.6%, 47.2%. Before a Flip 7: shown 84.6%, happened 84.6% |
+| Bust card never picked | Still fair (34.3% shown, 33.9% real), 1.3 points average gap |
+| Table shuffles every round with the setting left on | 1.1 points average gap, because repeated cards are spotted. With the setting off: 0.1 |
+| Official rule with the setting off | Fair but less sharp: 2.3 points |
+| `npm test`, now including 800 simulated games on every run | 122 of 122 pass |
+| Browser walk-through, full games in four themes, contrast and tap-target check | No issues |
+
+**Known limit.** If Second Chances aren't marked, the app overstates the risk for the players holding them (34% shown, 26% real). The panel can't know about a card nobody enters.
+
+---
+
 ## Version 5.2 (December 2026): the odds show how the risk compounds
 
 **Problem (reported in play).** "Probability will compound with more cards, but it doesn't. We go bust most often at 30%." The single figure was right, but it was only for the next card, so it read as the risk of carrying on. At 30% a card, carrying on for two more cards is about 51%, and three is about 66%.

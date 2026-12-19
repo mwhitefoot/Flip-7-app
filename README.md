@@ -57,25 +57,50 @@ While scoring a round, it shows for the selected player:
 - how the risk builds up if they keep flipping: the chance of busting within 1, 2 or 3 more cards (a Flip Three forces 3), and before reaching a Flip 7. Holding 12, 11 and 10 at the start of a game, it's 33% on the next card, 58% within two, 76% within three and 94% before a Flip 7
 - the chance the next card gives them a Flip 7, when they hold six number cards
 - how many of each number card are still in the deck, as a small figure under each card; cards the player already holds are marked in red
+- one line saying what the count is based on, for example "About 57 cards left · counted from round 1"
 
-**How it's counted.** The deck has 94 cards: one 0, and as many copies of each number as its value (one 1 up to twelve 12s), plus six modifier cards and nine action cards. With the helper on, each player's pane also asks for the cards that leave the deck without scoring:
-- **Which card bust them?** After tapping Bust, tap the number they drew twice.
-- **Action cards:** Freeze, Flip Three and Second Chance; tap again for a second or third copy.
-- **Used their Second Chance on a…** the duplicate they threw away.
+**What to enter.** Tap each player's cards as they land. Two extras appear when the helper is on, and neither changes the score:
+- **Second Chance:** mark it when a player gets one, and the duplicate they use it on. Without this the app shows a risk the player doesn't have.
+- **Which card bust them?** Optional. Leave the busted player's cards in and tap the one they drew twice.
 
-None of these change the score. Every card entered this round and in earlier rounds since the last shuffle is taken out. So if one 12 is out, 11 of the twelve 12s are left, and the chance the next card is a 12 is 11 in the cards still in the deck (11 in 93 at the start of a game).
+Freeze and Flip Three cards are never entered.
 
-**Reshuffles.** Flip 7 only reshuffles when the draw pile runs out. Tap **Deck reshuffled?** on the odds panel when it happens. **Count earlier rounds** can be switched off to count the current round only.
+**How the deck is worked out** (`deckNow` in `site/js/odds.js`):
+- The deck has 94 cards: one 0, and as many copies of each number as its value (one 1 up to twelve 12s), plus six modifiers and nine action cards.
+- The official rule is that finished rounds are set aside and the deck is only reshuffled when it runs out, with cards in front of players left where they are. So the engine walks the rounds in order, taking each round's cards out.
+- **It works out reshuffles itself.** When a round needs more cards than the pile had, the pile must have run out during that round, so it starts again from a full deck less that round's cards. Nobody has to tell the app.
+- **Action cards** are assumed to sit in the pile in their usual proportion (9 to every 85 other cards).
+- **A bust with no card picked:** the duplicate is shared between the numbers the player held, by how many copies are still unaccounted for.
+- **Only cards actually entered can prove a reshuffle.** The guesses are worked out afresh from the latest counts each time, so a wrong guess can't make the app think the deck has run out.
+- **A bust with no cards, or a typed score:** a typical hand's worth of unknown cards is taken out evenly, and the panel says the figures are rougher.
 
-**Limits.** It's only as good as what's entered: a card nobody enters is counted as still in the deck.
+**Shuffling early.** Tap **Just shuffled?** on the odds panel. If the group shuffles every round, switch off **Deck carries over between rounds** in Settings; the app also suggests this when cards keep coming round again too soon.
 
-The engine is `site/js/odds.js`. It's pure and tested in `test/odds.test.js`, including the "one 12 taken leaves 11" example. `keepFlipping` is exact: it walks every order the next cards could come in, drawing without replacement, and was checked against a 200,000-game simulation (within 0.2 percentage points). Modifiers and action cards drawn count as safe flips.
+**How it's checked.** `tools/odds_calibration.mjs` plays thousands of full games with the official rules, using its own deck code, and compares what the app would show with the true chance from the real pile. It runs as part of `npm test` (800 games) and by hand for more:
+
+```
+node tools/odds_calibration.mjs --games=3000
+```
+
+With every card entered, over 3,000 games (540,000 cards):
+
+| The app showed | Players really bust |
+|---|---|
+| 14.4% | 14.6% |
+| 24.3% | 24.3% |
+| 34.0% | 33.7% |
+| 44.0% | 44.4% |
+| 53.2% | 53.4% |
+
+The same run checks the keep-flipping figures by making players flip on: within 1, 2 and 3 cards it showed 15.1%, 31.4% and 46.9%, and it happened 15.5%, 31.6% and 47.2% of the time.
+
+**Limits.** If Second Chances aren't marked, the app overstates the risk for the players holding them (it showed 34% where they really bust 26% of the time).
 
 ## Settings
 
 **Menu → Settings** holds:
 - **Sound:** on or off, **Test sound**, and a line saying whether the phone's audio is working
-- **Odds helper:** on or off, and **Count earlier rounds**
+- **Odds helper:** on or off, and **Deck carries over between rounds** (switch off if you shuffle every round)
 - **Theme:** the current theme and **Change**
 - **Privacy:** what's stored, and **Clear everything on this phone**
 - **About:** version and the trademark note
@@ -110,11 +135,13 @@ server/
   server.js                Zero-dependency Node static server with security headers
 test/
   rules.test.js            Scoring, validation and reducer
-  odds.test.js             Deck counts and probabilities
+  odds.test.js             The draw pile, reshuffles and probabilities
+  calibration.test.js      Plays 800 full games and checks the odds against what really happened
   themes.test.js           Every theme supplies every piece; all artwork is well-formed
   contrast.test.js         Every theme's colours meet WCAG AA contrast, in light and dark
   server.test.js           Static serving, security headers, no path traversal
 tools/
+  odds_calibration.mjs     Full-game simulator that measures how true the odds helper's figures are
   check_sounds.py          Renders every sound of every theme in a browser and checks it's audible and not clipping
 docs/
   PRIVACY.md               What's stored, where, and what's never collected
@@ -158,7 +185,8 @@ Needs Node 22 or later. There are no npm packages to install.
 
 ```
 npm start          # http://localhost:8080
-npm test           # rules, odds, themes, contrast and server tests
+npm test           # rules, odds (including 800 simulated games), themes, contrast and server tests
+npm run check:odds # 4,000 simulated games against the odds helper
 python3 tools/check_sounds.py   # needs Playwright; checks every sound against a running server
 ```
 
