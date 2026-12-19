@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Flip 7 app icon: an orange cat hugging a rainbow 7. Source for icon-*.png. -->
+  <rect width="512" height="512" fill="#ffb5ca"/>
+  <g fill="#fff" opacity=".55"><circle cx="70" cy="420" r="5"/><circle cx="460" cy="470" r="4"/><circle cx="40" cy="250" r="3.5"/></g>
+  <g fill="#ffc93c" stroke="#3a1f3d" stroke-width="5" stroke-linejoin="round">
+    <path transform="translate(396 40) rotate(14) scale(3.4)" d="M12 0l3.5 7.6 8.3 1-6.1 5.7 1.6 8.2L12 18.4 4.7 22.5l1.6-8.2L.2 8.6l8.3-1z" stroke-width="1.5"/>
+    <path transform="translate(440 150) rotate(-10) scale(1.8)" d="M12 0l3.5 7.6 8.3 1-6.1 5.7 1.6 8.2L12 18.4 4.7 22.5l1.6-8.2L.2 8.6l8.3-1z" stroke-width="2.2"/>
+  </g>
+  <!-- tail -->
+  <path d="M66 440 C 6 410, 16 330, 66 340" stroke="#3a1f3d" stroke-width="44" fill="none" stroke-linecap="round"/>
+  <path d="M66 440 C 6 410, 16 330, 66 340" stroke="#ff7a3d" stroke-width="32" fill="none" stroke-linecap="round"/>
+  <!-- body -->
+  <ellipse cx="185" cy="405" rx="135" ry="112" fill="#ff7a3d" stroke="#3a1f3d" stroke-width="6"/>
+  <ellipse cx="185" cy="430" rx="72" ry="62" fill="#ffd2b3"/>
+  <!-- head -->
+  <g transform="translate(36 86) scale(3.7)" stroke="#3a1f3d" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M10 26 L13 6 L27 17 Q32 16 37 17 L51 6 L54 26 Q58 34 56 42 Q52 58 32 58 Q12 58 8 42 Q6 34 10 26Z" fill="#ff7a3d"/>
+    <path d="M15 11 L17 22 L23 17Z M49 11 L47 22 L41 17Z" fill="#ffb5ca" stroke="none"/>
+    <path d="M27 18 l2 7 M32 17 v7 M37 18 l-2 7" stroke="#d9591f" stroke-width="1.6" stroke-linecap="round"/>
+    <ellipse cx="32" cy="47" rx="11" ry="8" fill="#ffd2b3" stroke="none"/>
+    <path d="M19 36 q4 -5 8 0 M37 36 q4 -5 8 0" fill="none" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M29.4 42.5 h5.2 l-2.6 3z" fill="#ff5d8f" stroke="none"/>
+    <path d="M32 45.5 q-2.6 3.6 -5.4 1.6 M32 45.5 q2.6 3.6 5.4 1.6" fill="none" stroke-width="1.7" stroke-linecap="round"/>
+    <ellipse cx="16" cy="44" rx="4.2" ry="2.5" fill="#ff5d8f" opacity=".5" stroke="none"/>
+    <ellipse cx="48" cy="44" rx="4.2" ry="2.5" fill="#ff5d8f" opacity=".5" stroke="none"/>
+  </g>
+  <!-- rainbow 7: the same path stroked in narrowing bands -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path id="seven" d="M250 304 H 438 L 334 470" stroke="#3a1f3d" stroke-width="78"/>
+    <path d="M250 304 H 438 L 334 470" stroke="#ff4d4d" stroke-width="66"/>
+    <path d="M250 304 H 438 L 334 470" stroke="#ff9a2e" stroke-width="54"/>
+    <path d="M250 304 H 438 L 334 470" stroke="#ffd93d" stroke-width="42"/>
+    <path d="M250 304 H 438 L 334 470" stroke="#45cf6f" stroke-width="30"/>
+    <path d="M250 304 H 438 L 334 470" stroke="#3f9bff" stroke-width="18"/>
+    <path d="M250 304 H 438 L 334 470" stroke="#9b6cf0" stroke-width="7"/>
+  </g>
+  <!-- paws hugging the 7 -->
+  <g fill="#ff7a3d" stroke="#3a1f3d" stroke-width="6">
+    <ellipse cx="262" cy="314" rx="38" ry="30"/>
+    <ellipse cx="392" cy="384" rx="38" ry="30" transform="rotate(-25 392 384)"/>
+  </g>
+  <g stroke="#3a1f3d" stroke-width="5" stroke-linecap="round">
+    <path d="M250 296 v14 M264 294 v14 M278 297 v13"/>
+    <path d="M376 369 l5 13 M390 364 l4 13 M404 362 l3 13"/>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+{
+  "name": "flip-7-app",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Cat-themed scorekeeper for the Flip 7 card game, with shared multi-phone games",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "license": "UNLICENSED"
+}
