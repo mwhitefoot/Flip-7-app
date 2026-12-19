@@ -1,5 +1,5 @@
 /** Cats: pink skies, purrs and meows. */
-import { defineTheme, svg, tile, pick, face, eyes, hands, blush, STAR, scatter } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, eyes, hands, blush, STAR, scatter } from './kit.js';
 import { tone, arp, meow } from '../sound.js';
 
 const HEAD = 'M9 27 Q8 12 12 5 Q20 8 26 15 Q32 13.5 38 15 Q44 8 52 5 Q56 12 55 27 Q59 34 57 42 Q53 57 32 57 Q11 57 7 42 Q5 34 9 27Z';
@@ -24,7 +24,7 @@ export default defineTheme({
       + '<g fill="#fff"><circle cx="16" cy="98" r="10"/><circle cx="30" cy="100" r="9"/><circle cx="184" cy="98" r="10"/><circle cx="170" cy="100" r="9"/></g>', `deco ${cls}`, '0 0 200 104');
     return bow('big') + bow('small wide');
   },
-  flyer() { return { svg: this.avatar(pick(['#ff8a3d', '#4d8cf5', '#9b6cf0', '#ef4a8a', '#e8a400', '#20b487']), pick(['happy', 'wide'])), glide: false }; },
+  flyer() { return randomAvatar(this, ['#ff8a3d', '#4d8cf5', '#9b6cf0', '#ef4a8a', '#e8a400', '#20b487']); },
   particles: { palette: ['#ffc93c', '#ff5d8f', '#ff7a3d', '#4da6ff', '#9b6cf0', '#4fd17a'], shapes: ['heart', 'star', 'rect'] },
   words: { leader: 'Top cat', kicker: 'The top cat is', steady: 'Steady paws', ready: 'Ready to flip', more: 'More meows!', again: 'Fresh game, same crew' },
   sfx: {

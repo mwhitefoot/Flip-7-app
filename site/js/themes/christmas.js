@@ -1,5 +1,5 @@
 /** Christmas: snowmen, sleigh bells and presents. */
-import { defineTheme, svg, tile, pick, eyes, blush, hands, scatter, STAR } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, pick, eyes, blush, hands, scatter, STAR } from './kit.js';
 import { tone, bell, jingle, thump, arp } from '../sound.js';
 
 const SNOW = '<path d="M0 -8V8M-7 -4L7 4M-7 4L7 -4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>';
@@ -35,7 +35,7 @@ export default defineTheme({
     <g transform="translate(184 148)"><rect width="36" height="28" rx="4" fill="#4da6ff"/><rect x="15" width="6" height="28" fill="#fff"/></g>`, 'deco big ground', '0 0 240 200'),
   flyer() {
     if (Math.random() < 0.5) return { glide: false, svg: present(pick(['#d6303a', '#2e8b57', '#4da6ff', '#9b6cf0']), pick(['#f4c430', '#ffffff'])) };
-    return { glide: false, svg: this.avatar(pick(['#d6303a', '#2e8b57', '#4d8cf5', '#9b6cf0']), pick(['happy', 'wide'])) };
+    return randomAvatar(this, ['#d6303a', '#2e8b57', '#4d8cf5', '#9b6cf0']);
   },
   particles: { palette: ['#ffffff', '#d6303a', '#2e8b57', '#f4c430', '#bfe3ff'], shapes: ['snow', 'star', 'circle'] },
   trophy: svg(`<path d="M8 36 h44 l-4 -22 h-36z" fill="#d6303a"/><path d="M30 14 v22" stroke="#f4c430" stroke-width="5"/><path d="M30 14 q-14 -14 -16 -4 q2 6 16 4 q14 2 16 -4 q-2 -10 -16 4z" fill="#f4c430"/>`, 'trophy', '0 0 60 40'),

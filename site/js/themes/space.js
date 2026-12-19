@@ -1,5 +1,5 @@
 /** Space: aliens, rockets and lasers. */
-import { defineTheme, svg, tile, pick, eyes, hands, blush, STAR } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, pick, eyes, blush, STAR } from './kit.js';
 import { tone, arp, laser, noise, warble } from '../sound.js';
 const smile = (y = 45) => `<path d="M28 ${y} q4 4 8 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>`;
 const frown = (y = 47) => `<path d="M28 ${y} q4 -3.5 8 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>`;
@@ -25,7 +25,7 @@ export default defineTheme({
       const c = pick(['#ff6fae', '#4da6ff', '#ffb347', '#9b6cf0']);
       return { glide: true, svg: svg(`<path d="M4 32 q8 -10 18 -6 q-8 6 -18 6 q8 2 18 6 q-10 4 -18 -6z" fill="#ffd84d"/><path d="M8 32 q6 -5 14 -3 q-6 3 -14 3 q6 1 14 3 q-8 2 -14 -3z" fill="#ff7a3d"/><path d="M20 24 h28 q14 0 16 8 q-2 8 -16 8 h-28z" fill="#f4f2ff"/><path d="M50 24 q12 1 14 8 q-2 7 -14 8z" fill="${c}"/><circle cx="38" cy="32" r="5" fill="#4da6ff" stroke="#1b1440" stroke-width="2"/><path d="M24 24 l-6 -9 h10 l6 9z M24 40 l-6 9 h10 l6 -9z" fill="${c}"/>`, 'av') };
     }
-    return { glide: false, svg: this.avatar(pick(['#4fd17a', '#ff6fae', '#4da6ff', '#ffb347', '#9b6cf0']), pick(['happy', 'wide'])) };
+    return randomAvatar(this, ['#4fd17a', '#ff6fae', '#4da6ff', '#ffb347', '#9b6cf0']);
   },
   particles: { palette: ['#ffd84d', '#ff6fae', '#8ad8ff', '#c9c4ff', '#fff', '#ffb347'], shapes: ['star', 'spark', 'circle'] },
   words: { leader: 'Mission leader', kicker: 'Galactic champion', steady: 'Steady orbit', ready: 'Ready for launch', more: 'Launch again!', deal: 'Launch the game', again: 'New mission, same crew' },

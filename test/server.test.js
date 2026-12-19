@@ -27,8 +27,13 @@ test('serves the app with security headers', async () => {
 test('serves every module, font and icon the page needs', async () => {
   const html = await (await fetch(base + '/')).text();
   const css = await (await fetch(base + '/css/app.css')).text();
-  const refs = [...html.matchAll(/(?:src|href)="(\/[^"]+)"/g), ...css.matchAll(/url\((\/[^)]+)\)/g)].map((m) => m[1]);
-  for (const js of ['app.js', 'rules.js', 'themes/index.js', 'themes/kit.js', 'themes/christmas.js', 'sound.js', 'fx.js', 'art.js']) refs.push(`/js/${js}`);
+  // Paths are relative (so the same files also work as a Claude artifact): resolve them like a browser would.
+  const refs = [...html.matchAll(/(?:src|href)="([^"#:]+)"/g)].map((m) => new URL(m[1], base + '/').pathname)
+    .concat([...css.matchAll(/url\(([^)"]+)\)/g)].map((m) => new URL(m[1], base + '/css/').pathname));
+  for (const js of ['app.js', 'store.js', 'rules.js', 'odds.js', 'themes/index.js', 'themes/kit.js', 'themes/christmas.js', 'sound.js', 'fx.js', 'art.js',
+    'ui/dom.js', 'ui/theme.js', 'ui/setup.js', 'ui/board.js', 'ui/sheet.js', 'ui/settings.js', 'ui/win.js']) refs.push(`/js/${js}`);
+  const manifest = await (await fetch(base + '/manifest.webmanifest')).json();
+  for (const i of manifest.icons) refs.push(new URL(i.src, base + '/').pathname);
   assert.ok(refs.length > 15);
   for (const ref of refs) assert.equal((await fetch(base + ref)).status, 200, ref);
 });

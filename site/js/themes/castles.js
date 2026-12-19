@@ -1,5 +1,5 @@
 /** Castles: knights, banners and fanfare. */
-import { defineTheme, svg, tile, pick, eyes, hands, blush, STAR } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, pick, eyes, blush, STAR } from './kit.js';
 import { tone, brass, bell, noise } from '../sound.js';
 const smile = (y = 45) => `<path d="M28 ${y} q4 4 8 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>`;
 const frown = (y = 47) => `<path d="M28 ${y} q4 -3.5 8 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>`;
@@ -26,7 +26,7 @@ export default defineTheme({
   decor: () => svg('<path d="M10 200 V110 h16 v-14 h12 v14 h16 v-14 h12 v14 h16 V200z M166 200 V110 h16 v-14 h12 v14 h16 v-14 h12 v14 h16 V200z" fill="#7a4a2a"/><path d="M70 200 V60 h14 v-14 h12 v14 h14 v-14 h12 v14 h14 V200z" fill="#8f5a33"/><path d="M112 200 v-40 a14 14 0 0 1 28 0 v40z" fill="#3b1f14"/><path d="M104 46 V8" stroke="#5a2a14" stroke-width="3"/><path d="M105 9 h34 l-9 10 9 10 h-34z" fill="#c2263a"/><path d="M40 96 V70" stroke="#5a2a14" stroke-width="2.5"/><path d="M41 71 h20 l-6 6 6 6 h-20z" fill="#2f6fd6"/><path d="M196 96 V70" stroke="#5a2a14" stroke-width="2.5"/><path d="M197 71 h20 l-6 6 6 6 h-20z" fill="#e3b23c"/>', 'deco big ground', '0 0 240 200'),
   flyer() {
     if (Math.random() < 0.5) return { glide: false, svg: svg('<path d="M6 46 L10 16 L22 30 L32 10 L42 30 L54 16 L58 46Z" fill="#e3b23c" stroke="#5a2a14" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="38" r="4.5" fill="#c2263a"/><circle cx="18" cy="40" r="3" fill="#2f6fd6"/><circle cx="46" cy="40" r="3" fill="#2f6fd6"/>') };
-    return { glide: false, svg: this.avatar(pick(['#4d6fd8', '#c2263a', '#2e8b57', '#7b4fc9', '#d48a1c']), pick(['happy', 'wide'])) };
+    return randomAvatar(this, ['#4d6fd8', '#c2263a', '#2e8b57', '#7b4fc9', '#d48a1c']);
   },
   particles: { palette: ['#e3b23c', '#c2263a', '#2f6fd6', '#fff6d8', '#2e8b57'], shapes: ['diamond', 'star', 'rect'] },
   words: { leader: 'Ruler of the realm', kicker: 'All hail', steady: 'Holding the keep', ready: 'Ready for battle', more: 'More fanfare!', deal: 'Begin the quest', again: 'A new quest begins' },

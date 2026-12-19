@@ -2,7 +2,8 @@
 <!--
   Flip 7 scorekeeper - page skeleton.
   Screens: #setup (theme, players, target) and #game (board + history).
-  Overlays: #sheet (score a round), #menu, #themes, #confirm, #win.
+  Overlays: #sheet (score a round), #menu, #settings, #themes, #info, #confirm, #win.
+  Paths are relative so the same files work on Fly and as a Claude artifact.
   Behaviour: js/app.js. Styles: css/app.css. Themes: js/themes/. See README.md.
 -->
 <html lang="en">
@@ -16,12 +17,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Flip 7">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/icons/icon-180.png">
-<link rel="icon" type="image/png" href="/icons/favicon.png">
-<link rel="preload" href="/fonts/fredoka-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/app.css">
-<script type="module" src="/js/app.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/cards-180.png">
+<link rel="icon" type="image/png" href="icons/cards-64.png">
+<link rel="preload" href="fonts/fredoka-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/app.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -77,7 +78,8 @@
 <!-- Menu -->
 <div class="sheet menu hide" id="menu" role="dialog" aria-modal="true" aria-label="Game menu"><div class="sbody">
   <div class="shead"><h2>Game menu</h2><button class="x" data-close="menu" aria-label="Close">×</button></div>
-  <button class="btn sun" id="themeBtn">Change theme</button>
+  <button class="btn sun" id="settingsBtn">Settings</button>
+  <button class="soft" id="themeBtn">Change theme</button>
   <button class="soft" id="undoBtn">Undo last round</button>
   <button class="soft" id="rematchBtn">Rematch with the same players</button>
   <button class="soft" id="playersBtn">Change players or target</button>
@@ -91,6 +93,41 @@
   <div class="chips" id="tchips" role="tablist" aria-label="Theme groups"></div>
   <div class="tlist" id="tlist" role="listbox" aria-label="Themes"></div>
   <div class="sfoot"><button class="soft" id="hearBtn"></button><button class="btn" id="useBtn">Use this theme</button></div>
+</div></div>
+
+<!-- Settings -->
+<div class="sheet menu hide" id="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="sbody">
+  <div class="shead"><h2 id="settingsTitle">Settings</h2><button class="x" data-close="settings" aria-label="Close">×</button></div>
+  <section class="set">
+    <h3>Sound</h3>
+    <div class="row"><span><b id="lSound">Sound effects</b><small>Taps, cheers and each theme's win party</small></span><button class="sw" id="sSound" role="switch" aria-checked="true" aria-labelledby="lSound"><i></i></button></div>
+    <div class="row"><span><small id="sStatus" aria-live="polite"></small></span><button class="soft small" id="sTest">Test sound</button></div>
+  </section>
+  <section class="set">
+    <h3>Odds helper</h3>
+    <div class="row"><span><b id="lOdds">Show odds while scoring</b><small>The chance the next card busts a player, and how many of each card are left</small></span><button class="sw" id="sOdds" role="switch" aria-checked="false" aria-labelledby="lOdds"><i></i></button></div>
+    <div class="row" id="trackRow"><span><b id="lTrack">Count earlier rounds</b><small>The deck isn't reshuffled every round. Tap “Deck reshuffled?” when it is.</small></span><button class="sw" id="sTrack" role="switch" aria-checked="true" aria-labelledby="lTrack"><i></i></button></div>
+    <button class="linkish" id="sOddsHelp">How the odds work</button>
+  </section>
+  <section class="set">
+    <h3>Theme</h3>
+    <button class="curTheme" id="sThemeBtn" aria-label="Change theme"></button>
+  </section>
+  <section class="set">
+    <h3>Privacy</h3>
+    <p class="note">Names and scores are saved only on this phone. Nothing is sent to us or anyone else: no accounts, no tracking, no ads.</p>
+    <button class="danger" id="sWipe">Clear everything on this phone</button>
+  </section>
+  <section class="set about">
+    <h3>About</h3>
+    <p class="note">Flip 7 Scorekeeper, version 5. An unofficial, fan-made scorekeeper. Flip 7 is a trademark of The Op Games, which doesn't make or endorse this app.</p>
+  </section>
+</div></div>
+
+<!-- Information (e.g. how the odds work) -->
+<div class="sheet menu hide" id="info" role="dialog" aria-modal="true" aria-labelledby="infoTitle"><div class="sbody">
+  <div class="shead"><h2 id="infoTitle"></h2><button class="x" data-close="info" aria-label="Close">×</button></div>
+  <div class="infoBody" id="infoBody"></div>
 </div></div>
 
 <!-- Yes/no box (built in, because the app avoids browser pop-ups) -->

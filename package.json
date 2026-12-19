@@ -1,6 +1,6 @@
 {
   "name": "flip-7-app",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "private": true,
   "description": "Scorekeeper for the Flip 7 card game with 15 themes",
   "type": "module",

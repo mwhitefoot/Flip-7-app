@@ -1,11 +1,10 @@
 /** Easter: bunnies, eggs and birdsong. */
-import { defineTheme, svg, tile, pick, eyes, blush, hands, scatter } from './kit.js';
-import { tone, arp, woodblock, squeak, warble, noise } from '../sound.js';
+import { defineTheme, randomAvatar, svg, tile, pick, eyes, blush, hands, scatter } from './kit.js';
+import { tone, arp, woodblock, squeak, noise, flute } from '../sound.js';
 
 const egg = (c, stripe = '#fff') => `<ellipse rx="9" ry="12" fill="${c}"/><path d="M-9 1 l3 -3 3 3 3 -3 3 3 3 -3 3 3" stroke="${stripe}" stroke-width="1.8" fill="none"/>`;
 const FLOWER = '<g fill="#fff">' + [0, 72, 144, 216, 288].map((a) => `<circle cx="${Math.cos(a * Math.PI / 180) * 5}" cy="${Math.sin(a * Math.PI / 180) * 5}" r="3.6"/>`).join('') + '</g><circle r="3" fill="#ffd36b"/>';
 const bigEgg = (x, c, s) => `<g transform="translate(${x} 150)"><ellipse rx="34" ry="44" fill="${c}"/><path d="M-34 -6 l8 -8 8 8 8 -8 8 8 8 -8 8 8 8 -8 8 8" stroke="${s}" stroke-width="5" fill="none"/><path d="M-30 18 h60" stroke="${s}" stroke-width="5"/><circle cx="-14" cy="-26" r="4" fill="${s}"/><circle cx="12" cy="-30" r="4" fill="${s}"/></g>`;
-const flute = (notes, at = 0, step = 0.16) => notes.forEach((f, i) => warble(f, step * 1.3, at + i * step, 0.1, 6, 0.012));
 
 export default defineTheme({
   id: 'easter', name: 'Easter', blurb: 'Bunnies and painted eggs', group: 'Seasons',
@@ -26,7 +25,7 @@ export default defineTheme({
   decor: () => svg(`<path d="M0 200 Q60 150 120 166 Q180 150 240 200z" fill="#8fd18a"/>${bigEgg(60, '#ff9cc8', '#fff')}${bigEgg(180, '#8fd3ff', '#ffd36b')}${bigEgg(120, '#ffd36b', '#9b6cf0')}`, 'deco big ground', '0 0 240 200'),
   flyer() {
     if (Math.random() < 0.5) return { glide: false, svg: svg(`<g transform="translate(32 32) scale(2.2)">${egg(pick(['#ff9cc8', '#8fd3ff', '#ffd36b', '#a8e6a1', '#c9a6ff']), '#fff')}</g>`) };
-    return { glide: false, svg: this.avatar(pick(['#c9a6ff', '#ffb3d1', '#ffe08a', '#a8e6a1', '#ffffff']), pick(['happy', 'wide'])) };
+    return randomAvatar(this, ['#c9a6ff', '#ffb3d1', '#ffe08a', '#a8e6a1', '#ffffff']);
   },
   particles: { palette: ['#ff9cc8', '#8fd3ff', '#ffd36b', '#a8e6a1', '#c9a6ff', '#ffffff'], shapes: ['egg', 'heart', 'circle'] },
   words: { leader: 'Top bunny', kicker: 'Egg-cellent winner', steady: 'Hopping along', ready: 'Ready to hop', more: 'More hops!', deal: 'Start the egg hunt', again: 'Another egg hunt' },

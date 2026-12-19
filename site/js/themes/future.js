@@ -1,5 +1,5 @@
 /** Future: robots, neon and synths. */
-import { defineTheme, svg, tile, pick, eyes, hands, blush, STAR } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile } from './kit.js';
 import { tone, arp, laser, noise, chirp } from '../sound.js';
 
 const robotEyes = {
@@ -27,7 +27,7 @@ export default defineTheme({
   decor: () => svg(`<defs><linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84d"/><stop offset="1" stop-color="#ff3df2"/></linearGradient></defs><circle cx="120" cy="90" r="62" fill="url(#sun)"/>${[70, 86, 100, 112, 122, 130].map((y, i) => `<rect x="50" y="${y}" width="140" height="${2 + i}" fill="#0b0f17"/>`).join('')}<rect x="0" y="130" width="240" height="70" fill="#0b0f17"/>${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M0 ${132 + i * i * 2.4} H240" stroke="#19e3ff" stroke-width="1.4" opacity="${0.9 - i * 0.1}"/>`).join('')}${[-200, -120, -60, -20, 20, 60, 120, 200].map((x) => `<path d="M120 132 L${120 + x * 1.6} 200" stroke="#19e3ff" stroke-width="1.4" opacity=".8"/>`).join('')}`, 'deco big ground', '0 0 240 200'),
   flyer() {
     if (Math.random() < 0.5) return { glide: true, svg: svg('<ellipse cx="32" cy="36" rx="28" ry="9" fill="#1f2b3d" stroke="#19e3ff" stroke-width="2"/><path d="M18 34 q14 -22 28 0z" fill="#6ff6ff" opacity=".85"/><circle cx="16" cy="38" r="2.5" fill="#ff3df2"/><circle cx="32" cy="40" r="2.5" fill="#b6ff3b"/><circle cx="48" cy="38" r="2.5" fill="#ff3df2"/><path d="M14 46 l-6 12 M50 46 l6 12" stroke="#6ff6ff" stroke-width="2" opacity=".5"/>') };
-    return { glide: false, svg: this.avatar(pick(['#19c3e6', '#ff3df2', '#b6ff3b', '#8a7bff', '#ff9b3d']), pick(['happy', 'wide'])) };
+    return randomAvatar(this, ['#19c3e6', '#ff3df2', '#b6ff3b', '#8a7bff', '#ff9b3d']);
   },
   particles: { palette: ['#19e3ff', '#ff3df2', '#b6ff3b', '#fff', '#8a7bff'], shapes: ['hex', 'rect', 'ring'] },
   words: { leader: 'Top unit', kicker: 'Champion online', steady: 'Systems nominal', ready: 'Booting up', more: 'Replay sequence', deal: 'Initialise game', again: 'System reset complete' },

@@ -1,10 +1,9 @@
 /** Axolotl: smiles, gills and pond bubbles. */
 import { defineTheme, svg, tile, pick, eyes, blush, hands, scatter } from './kit.js';
-import { tone, bubble, squeak } from '../sound.js';
+import { tone, bubble, squeak, kalimba } from '../sound.js';
 
 const RING = '<circle r="5" fill="none" stroke="#fff" stroke-width="1.6"/>';
 const PAD = '<path d="M0 0 L12 -3 A12 9 0 1 1 12 3z" fill="#4caf50"/>';
-const kalimba = (notes, at = 0, step = 0.16) => notes.forEach((f, i) => { tone(f, f * 0.995, 0.5, 'triangle', 0.12, at + i * step); tone(f * 2, f * 2, 0.15, 'sine', 0.03, at + i * step); });
 const giggle = (at = 0) => { for (let i = 0; i < 4; i++) squeak(at + i * 0.08, 1800 + i * 120, 0.06); };
 const gills = (c) => `<g fill="${c}" opacity=".9"><path d="M12 30 q-10 -6 -10 -14 q6 4 12 8z M10 38 q-10 -2 -9 -10 q6 3 11 5z M12 46 q-8 2 -10 -5 q6 1 11 1z"/><path d="M52 30 q10 -6 10 -14 q-6 4 -12 8z M54 38 q10 -2 9 -10 q-6 3 -11 5z M52 46 q8 2 10 -5 q-6 1 -11 1z"/></g><g fill="#ff6fa8" opacity=".6"><circle cx="3" cy="16" r="2.2"/><circle cx="1.5" cy="28" r="2.2"/><circle cx="2.5" cy="41" r="2.2"/><circle cx="61" cy="16" r="2.2"/><circle cx="62.5" cy="28" r="2.2"/><circle cx="61.5" cy="41" r="2.2"/></g>`;
 

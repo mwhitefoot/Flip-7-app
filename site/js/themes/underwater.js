@@ -1,11 +1,10 @@
 /** Underwater: octopuses, bubbles and whale song. */
-import { defineTheme, svg, tile, pick, eyes, mouth, blush, hands, scatter } from './kit.js';
-import { tone, arp, bubble, warble } from '../sound.js';
+import { defineTheme, randomAvatar, svg, tile, pick, eyes, mouth, blush, scatter } from './kit.js';
+import { tone, arp, bubble, warble, harp } from '../sound.js';
 
 const FISH = '<path d="M0 0 q8 -7 16 0 q-8 7 -16 0z M16 0 l6 -5 v10z"/>';
 const RING = '<circle r="5" fill="none" stroke="#fff" stroke-width="1.6"/>';
 const fish = (c) => svg(`<path d="M8 32 q18 -20 40 0 q-22 20 -40 0z" fill="${c}"/><path d="M46 32 l14 -11 v22z" fill="${c}"/><path d="M22 22 q4 10 0 20" stroke="#fff" stroke-width="2" opacity=".5" fill="none"/><circle cx="16" cy="29" r="3.5" fill="#fff"/><circle cx="15.4" cy="29" r="1.8" fill="#2a1530"/>`);
-const harp = (at = 0, up = true) => arp(up ? [523, 587, 659, 784, 880, 1047, 1175, 1319] : [1319, 1175, 1047, 880, 784, 659, 587, 523], { type: 'triangle', step: 0.045, dur: 0.5, vol: 0.08, at });
 const whale = (at = 0) => { warble(220, 1.3, at, 0.12, 3, 0.04); tone(180, 360, 0.7, 'sine', 0.08, at); tone(360, 240, 0.8, 'sine', 0.08, at + 0.7); };
 
 export default defineTheme({
@@ -27,7 +26,7 @@ export default defineTheme({
     <path d="M110 186 c-6 -30 30 -30 24 0z" fill="#ff9cc8"/><g fill="none" stroke="#fff" stroke-width="3" opacity=".8"><circle cx="150" cy="120" r="8"/><circle cx="160" cy="90" r="5"/><circle cx="148" cy="64" r="10"/><circle cx="80" cy="100" r="6"/></g>`, 'deco big ground', '0 0 240 200'),
   flyer() {
     if (Math.random() < 0.6) return { glide: true, svg: fish(pick(['#ffd166', '#ff7f6b', '#4da6ff', '#9b6cf0', '#3ddc97'])) };
-    return { glide: false, svg: this.avatar(pick(['#ff7f6b', '#9b6cf0', '#4da6ff', '#ff9cc8']), pick(['happy', 'wide'])) };
+    return randomAvatar(this, ['#ff7f6b', '#9b6cf0', '#4da6ff', '#ff9cc8']);
   },
   particles: { palette: ['#ffffff', '#bff4ff', '#ffd166', '#ff7f6b', '#3ddc97'], shapes: ['bubble', 'circle', 'star'] },
   words: { leader: 'Big fish', kicker: 'Splashing champion', steady: 'Swimming along', ready: 'Ready to dive', more: 'More bubbles!', deal: 'Dive in', again: 'Back in the water' },

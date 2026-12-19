@@ -1,5 +1,75 @@
 # Review log
 
+## Version 5.0 (December 2026): odds helper, settings, sound fixes, restructure
+
+**What changed**
+- **Odds helper** (off by default, in Settings). While scoring, it shows the chance the next card busts the selected player, the chance of a Flip 7 when they hold six cards, and how many of each number are left in the deck.
+- **Settings sheet:** sound with a Test button and a live status line, odds helper, theme, privacy with a Clear everything button, and an About note.
+- **Sound reliability on phones** (see below).
+- **Restructure:** one store for all state, and the screens split into small modules. Themes now share one set of instruments.
+- **Smaller UX fixes:** move a player up the deal order, "deals first" label, a compact board for 7 or more players, bigger switches and buttons, shorter toasts.
+- **Home Screen icon:** the PNGs are renamed and no longer cached for a week, so the new cards icon actually reaches phones.
+- **Privacy doc** ([PRIVACY.md](PRIVACY.md)) and an updated security doc.
+
+### CTO review
+
+**Structure.** v4's `app.js` had grown to one 670-line controller that did state, saving and every screen. v5 splits it:
+- `store.js` owns all state and is the only code that touches `localStorage`.
+- `app.js` is a short entry point that reacts to moves.
+- Each screen is its own module under `js/ui/`.
+- Pure logic (`rules.js`, `odds.js`) has no DOM, so it's tested directly in Node.
+
+**Streamlining.** The 15 theme files each carried their own copies of marimba, kalimba, flute, harp, horn and door-chime voices. These now live once in `sound.js`, and the themes import them. `kit.randomAvatar` replaced the same three lines in 12 themes. Unused imports were removed. The line count barely moves, because the new modules add documentation and the odds UI; the gain is that each instrument and each screen now exists in exactly one place.
+
+**Odds engine.** It's a pure function of the game, so it can't drift from what's on screen:
+- `countSeen` counts the cards entered since the last shuffle.
+- `deckLeft` subtracts them from the 94-card deck.
+- `handOdds` gives bust, safe and Flip 7 chances.
+
+Typed scores carry no card information and are skipped. It's tested against hand-worked cases, including the "one 12 out leaves 11 of 93" example.
+
+**Sound: why it sometimes failed, and the fixes.**
+
+| Cause | Fix |
+|---|---|
+| Audio was unlocked on `pointerdown`. iPhone only allows it at the end of a tap, so the first tap could silently fail and later sounds stayed blocked. | Unlock on `touchend`, `click` and `keydown`. |
+| After a call, Siri or switching apps, iOS leaves audio "interrupted", and resuming it can hang. | Resume before every sound and when the app becomes visible. If audio is still stuck after a second, it's rebuilt. |
+| Older iPhones (before Safari 16.4) mute web audio with the silent switch. | A silent looping clip, generated on the phone, keeps the audio route open. |
+| The user couldn't tell whether it was the app or the phone. | Settings shows the audio status and has a **Test sound** button. |
+
+Every one of the 105 sounds was re-rendered after the rewrite: all audible, none clipping.
+
+**Tests and checks run**
+
+| Check | Result |
+|---|---|
+| `npm test`: rules, odds, themes, contrast, server | 106 of 106 pass |
+| Sound render of every sound in every theme | 105 of 105 pass |
+| Odds in the browser against hand-worked figures (12% for one 12, 22% with 12 and 11 out, 71% Flip 7 chance with six cards, 85 left in round 2, 94 after a reshuffle) | All match |
+| Full games in Cats, Halloween, Cars and Future, plus 12 players on a 360px phone | No errors, no sideways scrolling |
+| Contrast and tap-target check on every screen, now including Settings and the odds panel, all 15 themes in light and dark | First run: switches and the reshuffle link were under 44px. Fixed; now 0 issues |
+| Screenshots of settings, the odds panel, a compact 8-player board and setup | The odds-on toast covered the round sheet; shortened |
+
+**Risks and debt**
+- **Card counting is only as good as what's entered.** Action cards and the bust card aren't entered, so the odds are an estimate. This is said plainly in the app.
+- **No browser tests in CI.** The Playwright checks run by hand. Next step: a GitHub Action running `npm test` and the sound and screen checks on each push.
+- **Fly deploys are slow** (several minutes). It's worth adding a deploy-status check to the README.
+
+### CEO review
+
+**Who it's for.** It's for a family or friends round a table with one phone. The test is whether it makes the game more fun without slowing anyone down. Scoring stays at a few taps per player. The odds helper is opt-in, so it doesn't clutter the default experience, and it adds a "should I stick?" talking point for those who want it.
+
+**Positioning.** It's free and fan-made. The About note and the README say it's unofficial and not endorsed by The Op Games. Because the app uses the Flip 7 name, it shouldn't charge money or carry ads without permission. Theme characters are all original.
+
+**Trust.** It collects nothing, and the privacy page says so in plain words. That is the right default for an app children will use, and it removes any GDPR or children's-data obligations beyond standard host logs.
+
+**What would make it better next**
+1. A "who's winning on average" stats page across games, still kept only on the phone.
+2. Larger type mode for older players.
+3. A proper app-store wrapper only if there's demand. The Home Screen web app does the job today.
+
+---
+
 ## Version 4.0 (December 2026): 15 themes, theme picker, new icon, reliable sound
 
 **What changed**

@@ -2,7 +2,9 @@
 
 A scorekeeper for the Flip 7 card game, with 15 themes, from cats and dragons to Christmas and cars. Add players, score each round by tapping the cards each player kept, race to 200, and celebrate the winner.
 
-One phone keeps score for the whole table. Everything runs on the phone, and the game is saved on it automatically.
+One phone keeps score for the whole table. Everything runs on the phone, and the game is saved on it automatically. Nothing is sent anywhere (see [docs/PRIVACY.md](docs/PRIVACY.md)).
+
+This is an unofficial, fan-made scorekeeper. Flip 7 is a trademark of The Op Games, which doesn't make or endorse it.
 
 Live at `https://flip-7-app.fly.dev`.
 
@@ -46,33 +48,73 @@ The setup screen shows the current theme as a card. Tap **Change**, or use **Men
 - **Hear it:** plays a sample of that theme's sounds.
 - **Use / Keep:** applies the theme. **×** closes the picker and keeps the current theme.
 
+## Odds helper
+
+Optional, and off by default. Turn it on in **Menu → Settings → Odds helper**.
+
+While scoring a round, it shows for the selected player:
+- the chance the next card busts them (a big percentage, a meter coloured green, amber or red, and a **?** that explains how it's worked out)
+- the chance the next card gives them a Flip 7, when they hold six number cards
+- how many of each number card are still in the deck, as a small figure under each card; cards the player already holds are marked in red
+
+**How it's counted.** The deck has 94 cards: one 0, and as many copies of each number as its value (one 1 up to twelve 12s), plus six modifier cards and nine action cards. Every card entered this round and in earlier rounds since the last shuffle is taken out. So if one 12 is out, 11 of the twelve 12s are left, and the chance the next card is a 12 is 11 in the cards still in the deck (11 in 93 at the start of a game).
+
+**Reshuffles.** Flip 7 only reshuffles when the draw pile runs out. Tap **Deck reshuffled?** on the odds panel when it happens. **Count earlier rounds** can be switched off to count the current round only.
+
+**Limits.** It's an estimate, because the app only knows what was entered:
+- action cards aren't entered, so they are counted as still in the deck
+- the card that busts someone isn't entered
+- Second Chance isn't modelled
+
+The engine is `site/js/odds.js`. It's pure and tested in `test/odds.test.js`, including the "one 12 taken leaves 11" example.
+
+## Settings
+
+**Menu → Settings** holds:
+- **Sound:** on or off, **Test sound**, and a line saying whether the phone's audio is working
+- **Odds helper:** on or off, and **Count earlier rounds**
+- **Theme:** the current theme and **Change**
+- **Privacy:** what's stored, and **Clear everything on this phone**
+- **About:** version and the trademark note
+
 ## Code map
 
 ```
 site/                      Everything the phone downloads (served as static files)
-  index.html               Page skeleton: setup, board, round sheet, theme picker, menus, winner overlay
+  index.html               Page skeleton: setup, board, round sheet, theme picker, settings, menus, winner overlay
   manifest.webmanifest     "Add to Home Screen" settings (name, icon, full-screen)
   css/app.css              All styles; every colour and font is a CSS variable set from the theme
   js/rules.js              Flip 7 rules, validation and the game reducer (pure, fully tested)
+  js/odds.js               Odds helper: deck model and probabilities (pure, fully tested)
+  js/store.js              The one place state lives: game, settings, half-scored round; saving and loading
+  js/app.js                Entry point: wires the screens to the store and runs the reactions to each move
+  js/ui/dom.js             Small DOM helpers: escaping, overlays and focus, toasts, confirm and info sheets
+  js/ui/theme.js           Applies a theme to the page; the theme card and the theme picker
+  js/ui/setup.js           Setup screen: players, order, target
+  js/ui/board.js           Scoreboard and round history
+  js/ui/sheet.js           Round scoring sheet, including the odds panel
+  js/ui/settings.js        Settings sheet
+  js/ui/win.js             Winner party
   js/themes/index.js       Theme registry, groups, and tokenStyle() which turns a palette into CSS variables
   js/themes/kit.js         Shared theme helpers: SVG, faces, defaults, and the theme field reference
   js/themes/<id>.js        One file per theme (15): art, palette, wording, particles and sounds
-  js/app.js                UI controller: screens, scoring sheet, theme card and picker, menus
-  js/sound.js              Synthesised sound building blocks, phone audio unlock, offline renderer for tests
+  js/sound.js              Sound engine (phone unlock, recovery), shared instruments, offline renderer for tests
   js/fx.js                 Confetti shapes and flying characters, styled by the theme
   js/art.js                Small shared line icons
   fonts/                   Self-hosted Fredoka, Nunito, Cinzel, Orbitron and Creepster (SIL OFL, see LICENSE.txt)
-  icons/                   App icon: icon.svg is the source, PNGs are rendered from it
+  icons/                   App icon (a fan of cards with a rainbow 7): icon.svg is the source, cards-*.png are rendered from it
 server/
   server.js                Zero-dependency Node static server with security headers
 test/
   rules.test.js            Scoring, validation and reducer
+  odds.test.js             Deck counts and probabilities
   themes.test.js           Every theme supplies every piece; all artwork is well-formed
   contrast.test.js         Every theme's colours meet WCAG AA contrast, in light and dark
   server.test.js           Static serving, security headers, no path traversal
 tools/
   check_sounds.py          Renders every sound of every theme in a browser and checks it's audible and not clipping
 docs/
+  PRIVACY.md               What's stored, where, and what's never collected
   SECURITY.md              Threat model and controls
   REVIEW.md                Review log: what was checked, found and fixed in each release
 Dockerfile, fly.toml       Deployment to Fly.io
@@ -80,7 +122,9 @@ Dockerfile, fly.toml       Deployment to Fly.io
 
 ## How it works
 
-**One rule book.** `site/js/rules.js` holds the scoring rules and a reducer, `applyOp(game, op)`, which is the only way a game changes: `setup`, `bank`, `edit`, `undo`, `rematch` or `lobby`. Every game read from storage is rebuilt by `sanitizeGame`, so bad data can't break the app.
+**One rule book.** `site/js/rules.js` holds the scoring rules and a reducer, `applyOp(game, op)`, which is the only way a game changes: `setup`, `bank`, `edit`, `undo`, `rematch`, `lobby` or `shuffle`. Every game read from storage is rebuilt by `sanitizeGame`, so bad data can't break the app.
+
+**One store.** `site/js/store.js` owns all state. Screens call `dispatch(op)`; the store runs the reducer, saves, and tells subscribers what changed. `app.js` subscribes once and decides what follows a move: re-render, a chime for a new round, the winner party, closing the winner screen after an undo. Screens never write to storage themselves.
 
 **Scoring** follows the publisher's FAQ:
 1. Add up the number cards (0 to 12).
@@ -97,11 +141,13 @@ A bust scores 0. When someone has reached the target at the end of a round, the 
 There's no CSS to write: the palette becomes CSS variables automatically. `npm test` fails until the theme has every piece and its colours pass the contrast check. `tools/check_sounds.py` then confirms its sounds are audible.
 
 **Sound on phones.** All sounds are synthesised, so the app uses no audio files.
-- **Unlocking:** the first tap anywhere unlocks audio.
+- **Unlocking:** the first tap anywhere unlocks audio. It listens for the end of a tap (`touchend`/`click`), because iPhone ignores audio started from the start of a touch.
+- **Every sound resumes first:** if the phone has suspended audio, it's resumed before the sound plays. If it stays stuck for a second, the audio is rebuilt.
+- **Older iPhones:** a silent looping clip keeps sound playing with the silent switch on.
 - **Silent switch:** on iPhone (Safari 16.4 and later), sounds play even with the ring/silent switch on. The app's own speaker button mutes everything.
 - **After interruptions:** audio is resumed automatically after a call or after switching apps.
 
-**Saving on the phone.** The game, the theme, the sound setting and any half-scored round are kept in `localStorage` under `flip7.v4`. Games from earlier versions are migrated automatically.
+**Saving on the phone.** The game, the theme, the settings and any half-scored round are kept in `localStorage` under `flip7.v4`. Games from earlier versions are migrated automatically.
 
 ## Running locally
 
@@ -109,7 +155,8 @@ Needs Node 22 or later. There are no npm packages to install.
 
 ```
 npm start          # http://localhost:8080
-npm test           # rules, themes, contrast and server tests
+npm test           # rules, odds, themes, contrast and server tests
+python3 tools/check_sounds.py   # needs Playwright; checks every sound against a running server
 ```
 
 ## Deploying
@@ -124,6 +171,7 @@ The Fly app deploys from this GitHub repo. Pushing to `main` redeploys it.
 Edit `site/icons/icon.svg`, then render it:
 
 ```
-for s in 512 192 180; do rsvg-convert -w $s -h $s site/icons/icon.svg -o site/icons/icon-$s.png; done
-rsvg-convert -w 64 -h 64 site/icons/icon.svg -o site/icons/favicon.png
+for s in 512 192 180 64; do rsvg-convert -w $s -h $s site/icons/icon.svg -o site/icons/cards-$s.png; done
 ```
+
+Phones keep Home Screen icons once a shortcut is added. To pick up a new icon, give the PNGs a new name (and update `index.html` and the manifest), then remove the shortcut and add it again.

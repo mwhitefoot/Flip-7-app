@@ -1,5 +1,5 @@
 /** Halloween: friendly pumpkins, bats and ghostly "ooo"s. */
-import { defineTheme, svg, tile, pick, eyes, blush, hands, scatter, STAR } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, eyes, blush, hands, scatter, STAR } from './kit.js';
 import { tone, brass, noise, warble, squeak, thump } from '../sound.js';
 
 const BAT = '<path d="M0 0 q-6 -6 -14 -2 q4 2 4 6 q4 -3 6 0 q2 -4 4 -4 q2 0 4 4 q2 -3 6 0 q0 -4 4 -6 q-8 -4 -14 2z"/>';
@@ -29,7 +29,7 @@ export default defineTheme({
     const r = Math.random();
     if (r < 0.4) return { glide: true, svg: bat() };
     if (r < 0.7) return { glide: true, svg: ghost() };
-    return { glide: false, svg: this.avatar(pick(['#ff7a1a', '#9b6cf0', '#5fb85a', '#ef4a8a']), pick(['happy', 'wide'])) };
+    return randomAvatar(this, ['#ff7a1a', '#9b6cf0', '#5fb85a', '#ef4a8a']);
   },
   particles: { palette: ['#ff7a1a', '#9b6cf0', '#b6f03b', '#f6f2ff', '#ffd84d'], shapes: ['bat', 'star', 'circle'] },
   words: { leader: 'Spookiest', kicker: 'Boo! The winner is', steady: 'Lurking', ready: 'Ready to haunt', more: 'More boos!', deal: 'Summon the game', again: 'Back from the grave' },

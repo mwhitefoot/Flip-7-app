@@ -1,5 +1,5 @@
 /** Dragons: fire, wings and epic fanfares. */
-import { defineTheme, svg, tile, pick, eyes, mouth, blush, hands, scatter } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, eyes, mouth, blush, hands, scatter } from './kit.js';
 import { brass, noise, roar, thump, tone } from '../sound.js';
 
 const FLAME = '<path d="M0 10 q-8 -6 -3 -14 q1 5 4 5 q-2 -7 4 -13 q0 8 5 12 q3 6 -2 10z"/>';
@@ -29,7 +29,7 @@ export default defineTheme({
     <g fill="#ffc23d"><circle cx="40" cy="196" r="6"/><circle cx="52" cy="194" r="5"/><circle cx="46" cy="186" r="5"/><circle cx="196" cy="196" r="6"/><circle cx="184" cy="192" r="5"/></g>`, 'deco big ground', '0 0 240 200'),
   flyer() {
     if (Math.random() < 0.45) return { glide: true, svg: fireball() };
-    return { glide: false, svg: this.avatar(pick(['#2e8b57', '#c2263a', '#4d6fd8', '#7b4fc9', '#e8a400']), pick(['happy', 'wide'])) };
+    return randomAvatar(this, ['#2e8b57', '#c2263a', '#4d6fd8', '#7b4fc9', '#e8a400']);
   },
   particles: { palette: ['#ff6a2b', '#ffc23d', '#ff3d3d', '#fff1e6'], shapes: ['flame', 'spark', 'diamond'] },
   trophy: svg('<path d="M14 6 h32 v8 q0 14 -16 16 q-16 -2 -16 -16z" fill="#ffc23d" stroke="#2a0f14" stroke-width="2.4"/><path d="M14 10 q-10 0 -8 8 q2 6 10 6 M46 10 q10 0 8 8 q-2 6 -10 6" stroke="#ffc23d" stroke-width="3" fill="none"/><rect x="24" y="30" width="12" height="4" fill="#ffc23d"/><rect x="18" y="34" width="24" height="5" rx="2" fill="#ffc23d"/>', 'trophy', '0 0 60 40'),

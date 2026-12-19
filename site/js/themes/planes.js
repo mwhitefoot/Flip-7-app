@@ -1,11 +1,9 @@
 /** Planes: skies, cabin chimes and fly-pasts. */
 import { defineTheme, svg, tile, pick, eyes, mouth, blush, scatter } from './kit.js';
-import { tone, arp, noise, engine } from '../sound.js';
+import { tone, arp, noise, engine, dingdong } from '../sound.js';
 
 const CLOUD = '<path d="M0 10 h40 a10 10 0 0 0 -6 -18 a13 13 0 0 0 -24 2 a9 9 0 0 0 -10 16z" fill="#fff"/>';
 const sidePlane = (c) => svg(`<path d="M-6 34 h20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M8 30 q0 -6 8 -6 h30 q12 0 14 8 q-2 6 -14 6 h-30 q-8 0 -8 -8z" fill="${c}"/><path d="M12 26 l-4 -12 h8 l8 12z" fill="${c}"/><path d="M28 32 l-6 14 h8 l12 -14z" fill="${c}" opacity=".85"/><path d="M48 26 q8 0 10 6 h-10z" fill="#d9f2ff"/><g fill="#fff">${[22, 28, 34, 40].map((x) => `<circle cx="${x}" cy="29" r="1.6"/>`).join('')}</g>`, 'av', '-8 0 72 64');
-/** Two-tone cabin chime. */
-const dingdong = (at = 0, vol = 0.1) => { tone(1047, 1047, 0.7, 'sine', vol, at); tone(784, 784, 0.9, 'sine', vol, at + 0.35); };
 const flyby = (at = 0, dur = 1.6) => { noise(dur, 200, 2400, 0.26, at, 0.7); noise(dur, 2400, 300, 0.16, at + dur * 0.5, 0.7); tone(320, 180, dur, 'sawtooth', 0.03, at + dur * 0.4); };
 
 export default defineTheme({

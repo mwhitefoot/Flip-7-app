@@ -1,11 +1,11 @@
 /** Unicorns: rainbows, sparkles and magic. */
-import { defineTheme, svg, tile, pick, eyes, mouth, blush, hands, scatter, STAR } from './kit.js';
-import { tone, arp, bell, warble } from '../sound.js';
+import { defineTheme, randomAvatar, svg, tile, eyes, mouth, blush, hands, scatter, STAR } from './kit.js';
+import { tone, bell, warble, harp } from '../sound.js';
 
 const RAINBOW = ['#ff8fa3', '#ffc46b', '#fff07a', '#9be59b', '#8fd3ff', '#c9a6ff'];
 const miniBow = RAINBOW.map((c, i) => `<path d="M${-20 + i * 3} 0 a${20 - i * 3} ${20 - i * 3} 0 0 1 ${40 - i * 6} 0" stroke="${c}" stroke-width="3" fill="none"/>`).join('');
 const CLOUD = '<path d="M0 10 h40 a10 10 0 0 0 -6 -18 a13 13 0 0 0 -24 2 a9 9 0 0 0 -10 16z" fill="#fff"/>';
-const gliss = (at = 0, up = true, vol = 0.08) => arp(up ? [1047, 1175, 1319, 1568, 1760, 2093, 2349, 2637] : [2637, 2349, 2093, 1760, 1568, 1319, 1175, 1047], { type: 'triangle', step: 0.04, dur: 0.45, vol, at });
+const gliss = (at = 0, up = true, vol = 0.08) => harp(at, up, vol, true);
 const whinny = (at = 0) => { warble(880, 0.7, at, 0.07, 16, 0.12); tone(1100, 600, 0.7, 'sine', 0.04, at); };
 
 export default defineTheme({
@@ -32,7 +32,7 @@ export default defineTheme({
   },
   flyer() {
     if (Math.random() < 0.3) return { glide: true, svg: svg(`<path d="M2 40 q30 -10 44 -20" stroke="#ff8fd0" stroke-width="4" stroke-linecap="round" opacity=".6"/><path transform="translate(38 6) scale(1.1)" d="${STAR}" fill="#ffe066" stroke="#c9a92e"/>`) };
-    return { glide: false, svg: this.avatar(pick(['#c9a6ff', '#ff8fd0', '#8fd3ff', '#9be59b', '#ffc46b']), pick(['happy', 'wide'])) };
+    return randomAvatar(this, ['#c9a6ff', '#ff8fd0', '#8fd3ff', '#9be59b', '#ffc46b']);
   },
   particles: { palette: RAINBOW.concat('#ffffff'), shapes: ['heart', 'star', 'spark'] },
   words: { leader: 'Most magical', kicker: 'Magical winner', steady: 'Sparkling along', ready: 'Ready for magic', more: 'More sparkles!', deal: 'Sprinkle the magic', again: 'More magic, same friends' },

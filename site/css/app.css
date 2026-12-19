@@ -19,17 +19,17 @@
  */
 
 /* 1. Fonts (self-hosted, no third-party requests) and design tokens ------- */
-@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(/fonts/fredoka-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(/fonts/fredoka-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(/fonts/nunito-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(/fonts/nunito-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(/fonts/nunito-latin-800-normal.woff2) format("woff2")}
-@font-face{font-family:Nunito;font-weight:900;font-display:swap;src:url(/fonts/nunito-latin-900-normal.woff2) format("woff2")}
-@font-face{font-family:Cinzel;font-weight:700;font-display:swap;src:url(/fonts/cinzel-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:Cinzel;font-weight:900;font-display:swap;src:url(/fonts/cinzel-latin-900-normal.woff2) format("woff2")}
-@font-face{font-family:Orbitron;font-weight:600;font-display:swap;src:url(/fonts/orbitron-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:Orbitron;font-weight:800;font-display:swap;src:url(/fonts/orbitron-latin-800-normal.woff2) format("woff2")}
-@font-face{font-family:Creepster;font-weight:400;font-display:swap;src:url(/fonts/creepster-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(../fonts/fredoka-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(../fonts/fredoka-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(../fonts/nunito-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(../fonts/nunito-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(../fonts/nunito-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:900;font-display:swap;src:url(../fonts/nunito-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:Cinzel;font-weight:700;font-display:swap;src:url(../fonts/cinzel-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Cinzel;font-weight:900;font-display:swap;src:url(../fonts/cinzel-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:Orbitron;font-weight:600;font-display:swap;src:url(../fonts/orbitron-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Orbitron;font-weight:800;font-display:swap;src:url(../fonts/orbitron-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Creepster;font-weight:400;font-display:swap;src:url(../fonts/creepster-latin-400-normal.woff2) format("woff2")}
 
 :root{
   color-scheme:light dark;
@@ -105,6 +105,9 @@ input{font:inherit}
 .prow0.new{animation:pop .35s}
 .prow0 .av{width:42px;height:42px;flex:none}
 .prow0 span{flex:1;font-size:19px;font-weight:900;overflow-wrap:anywhere}
+.prow0 span small{display:block;font-size:12px;font-weight:800;color:var(--soft)}
+.prow0 .mv{font-size:20px}
+.prow0 .mv:disabled{opacity:.2}
 .prow0 button{width:44px;padding:0;border-radius:14px;color:var(--soft);font-size:24px}
 .empty{color:var(--soft);text-align:center;padding:14px;border:3px dashed var(--line);border-radius:18px}
 .lbl{font-size:14px;font-weight:900;color:var(--soft);margin:18px 0 8px}
@@ -164,7 +167,7 @@ td.note{text-align:left;padding:18px;position:static}
 .shead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 16px 8px}
 .shead h2{font-size:24px}
 .shead small{display:block;font:800 13px var(--fb);color:var(--soft)}
-.x{background:var(--line);width:46px;padding:0;font-size:26px;line-height:1;flex:none}
+.x{background:var(--line);width:46px;height:46px;padding:0;font-size:26px;line-height:1;flex:none}
 .strip{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 10px;scroll-snap-type:x proximity;scrollbar-width:none}
 .strip::-webkit-scrollbar{display:none}
 .st{flex:none;scroll-snap-align:center;display:flex;align-items:center;gap:7px;padding:5px 12px 5px 6px;border-radius:99px;background:var(--line);font-weight:900;font-size:15px;border:3px solid transparent}
@@ -254,6 +257,59 @@ td.note{text-align:left;padding:18px;position:static}
 #themes .sfoot{grid-template-columns:1fr 2fr}
 #hearBtn{display:flex;align-items:center;justify-content:center;gap:6px}
 #hearBtn svg{width:18px;height:18px}
+
+/* Settings */
+.set{padding:12px 0;border-top:2px solid var(--line)}
+.set:first-of-type{border-top:0}
+.set h3{font:900 13px var(--fb);color:var(--soft);margin:0 0 8px}
+.set .row{display:flex;align-items:center;gap:12px;padding:6px 0;min-height:52px}
+.set .row>span{flex:1}
+.set .row b{display:block;font-size:16px}
+.set .row small{display:block;font-size:13px;font-weight:700;color:var(--soft);line-height:1.35}
+.set .row.dim{opacity:.45}
+.set .note{margin:0 0 10px;font-size:14px;color:var(--soft);line-height:1.45}
+.set .curTheme{margin-top:2px}
+.set .danger{width:100%;min-height:50px;border:2px solid var(--bustInk);color:var(--bustInk);font-weight:900;background:none}
+.soft.small{padding:8px 14px;min-height:46px;font-size:14px;white-space:nowrap}
+.linkish{min-height:46px;padding:0;color:var(--ink);font-weight:900;text-decoration:underline;text-underline-offset:3px}
+/* Toggle switch: <button class="sw" role="switch" aria-checked> */
+.sw{flex:none;width:62px;height:46px;min-height:46px;padding:0;position:relative;background:none}
+.sw::before{content:"";position:absolute;left:0;right:0;top:6px;height:34px;border-radius:99px;background:var(--line);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ink) 25%,transparent);transition:background .2s}
+.sw i{position:absolute;top:10px;left:4px;width:26px;height:26px;border-radius:99px;background:var(--card);box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.sw[aria-checked=true]::before{background:var(--btn);box-shadow:none}
+.sw[aria-checked=true] i{transform:translateX(28px);background:var(--btnInk)}
+.sw:disabled{opacity:.5}
+.infoBody{padding-bottom:8px}
+.infoBody p{margin:0 0 12px;line-height:1.5;font-size:15px}
+
+/* Odds helper panel in the round sheet */
+.odds{margin:10px 0 2px;padding:12px 14px;border-radius:20px;background:var(--line)}
+.oTop{display:flex;align-items:center;gap:12px}
+.oBig{font:var(--fdw) 40px var(--fd);line-height:1;min-width:2.6ch}
+.oLbl{flex:1;font-weight:800;font-size:14px;line-height:1.3}
+.oInfo{flex:none;width:44px;height:44px;border-radius:99px;background:var(--card);font:900 18px var(--fb);color:var(--ink)}
+.meter{height:10px;border-radius:99px;background:var(--card);margin:10px 0 4px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:99px;background:var(--okBg);transition:width .3s}
+.risk-medium .meter i{background:#b77800}
+.risk-high .meter i{background:var(--bustBg)}
+.risk-high .oBig{color:var(--bustInk)}
+.oF7{margin:6px 0 0;font-weight:900;color:var(--f7Ink);font-size:14px}
+.oDeck,.oWarn{margin:6px 0 0;font-size:13px;font-weight:700;color:var(--soft)}
+.oWarn{color:var(--bustInk)}
+.oDeck button,.oWarn button{min-height:44px;padding:0;color:var(--ink);font-weight:900;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.legend{display:block;font-style:normal;font-weight:700;font-size:12px}
+.cards.withOdds .c{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.c .left{font:800 11px var(--fb);color:var(--soft);margin-top:3px}
+.c.on .left{color:inherit;opacity:.9}
+.c .left.risk{background:var(--bustBg);color:#fff;border-radius:99px;padding:1px 5px;opacity:1}
+
+/* Many players: a tighter board */
+.board.compact{gap:8px}
+.board.compact .pcard{padding:10px 14px 10px}
+.board.compact .ptop .av{width:40px;height:40px}
+.board.compact .ptotal{font-size:32px}
+.board.compact .track{margin-top:10px;height:14px}
+.board.compact .tl{display:none}
 
 /* 9. Winner ---------------------------------------------------------------- */
 .win{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 40%,rgba(255,201,60,.35),transparent 60%),rgba(43,24,50,.72);overflow:hidden;overflow:clip} /* clip: flyers sit off-screen, and a focused button must not scroll the overlay */

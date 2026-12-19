@@ -34,6 +34,8 @@ export const svg = (body, cls = 'av', vb = '0 0 64 64') => `<svg class="${cls}" 
 /** A 260x260 background tile as a CSS url(). */
 export const tile = (body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260">${body}</svg>`)}")`;
 export const pick = (a) => a[Math.floor(Math.random() * a.length)];
+/** A flyer that is one of the theme's own characters, in a random colour and happy mood. */
+export const randomAvatar = (theme, colors) => ({ glide: false, svg: theme.avatar(pick(colors), pick(['happy', 'wide'])) });
 /** Repeat a motif at several [x, y, scale, rotate] positions. */
 export const scatter = (motif, spots) => spots.map(([x, y, s = 1, r = 0]) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${motif}</g>`).join('');
 

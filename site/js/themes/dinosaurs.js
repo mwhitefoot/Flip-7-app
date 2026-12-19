@@ -1,11 +1,10 @@
 /** Dinosaurs: friendly dinos, stomps and roars. */
-import { defineTheme, svg, tile, pick, eyes, blush, hands, scatter } from './kit.js';
-import { tone, arp, thump, roar } from '../sound.js';
+import { defineTheme, randomAvatar, svg, tile, pick, eyes, blush, hands, scatter } from './kit.js';
+import { tone, thump, roar, marimba } from '../sound.js';
 
 const PRINT = '<ellipse rx="5" ry="6"/><ellipse cx="-6" cy="-9" rx="2.2" ry="3.6" transform="rotate(-25 -6 -9)"/><ellipse cy="-11" rx="2.2" ry="3.6"/><ellipse cx="6" cy="-9" rx="2.2" ry="3.6" transform="rotate(25 6 -9)"/>';
 const FERN = '<path d="M0 0 q2 -20 0 -40" stroke="#2f6b1f" stroke-width="2" fill="none"/>' + [8, 16, 24, 32].map((y) => `<ellipse cx="-5" cy="-${y}" rx="6" ry="2.4" transform="rotate(-30 -5 -${y})"/><ellipse cx="5" cy="-${y}" rx="6" ry="2.4" transform="rotate(30 5 -${y})"/>`).join('');
 const ptero = (c) => svg(`<path d="M32 30 L4 18 q10 14 24 18z M32 30 L60 18 q-10 14 -24 18z" fill="${c}"/><ellipse cx="32" cy="32" rx="7" ry="9" fill="${c}"/><path d="M28 24 l-14 -6 14 2z" fill="${c}"/><circle cx="30" cy="27" r="1.6" fill="#2a1530"/>`);
-const marimba = (notes, at = 0, step = 0.14) => notes.forEach((f, i) => { tone(f, f, 0.25, 'triangle', 0.13, at + i * step); tone(f * 4, f * 4, 0.05, 'sine', 0.03, at + i * step); });
 
 export default defineTheme({
   id: 'dinosaurs', name: 'Dinosaurs', blurb: 'Stomps and roars', group: 'Animals',
@@ -28,7 +27,7 @@ export default defineTheme({
     <path d="M0 200 Q60 176 120 190 Q180 176 240 200z" fill="#4caf50"/><path d="M20 196 q4 -40 -2 -70 M20 126 q-20 -2 -26 12 M20 126 q20 -6 28 8 M20 126 q-8 -14 -22 -14 M20 126 q10 -14 24 -10" stroke="#2f6b1f" stroke-width="5" fill="none" stroke-linecap="round"/>`, 'deco big ground', '0 0 240 200'),
   flyer() {
     if (Math.random() < 0.4) return { glide: true, svg: ptero(pick(['#9b6cf0', '#d1572a', '#4da6ff'])) };
-    return { glide: false, svg: this.avatar(pick(['#4caf50', '#d1572a', '#4da6ff', '#9b6cf0', '#e8a400']), pick(['happy', 'wide'])) };
+    return randomAvatar(this, ['#4caf50', '#d1572a', '#4da6ff', '#9b6cf0', '#e8a400']);
   },
   particles: { palette: ['#4caf50', '#f2c14e', '#d1572a', '#8bc34a', '#6b4a2f'], shapes: ['leaf', 'diamond', 'circle'] },
   words: { leader: 'Top dino', kicker: 'Roar! The winner is', steady: 'Stomping along', ready: 'Ready to roar', more: 'More roars!', deal: 'Stomp on in', again: 'A new age begins' },

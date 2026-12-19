@@ -11,7 +11,8 @@
  *     target:  200,                              // one of TARGETS
  *     rounds:  [[Entry, Entry, ...], ...],       // one Entry per player per round
  *     started: true,                             // false = still on the setup screen
- *     done:    false                             // true once someone has won
+ *     done:    false,                            // true once someone has won
+ *     deckFrom: 0                                // round the current deck started (odds helper, see odds.js)
  *   }
  *
  * Entry (one player's hand in one round):
@@ -38,7 +39,7 @@ export const LIMITS = { players: 12, name: 18, rounds: 300, manual: 999 };
 export const blankEntry = () => ({ nums: [], mods: [], x2: false, bust: false, manual: '' });
 
 /** A fresh game with no players. */
-export const newGame = () => ({ players: [], target: 200, rounds: [], started: false, done: false });
+export const newGame = () => ({ players: [], target: 200, rounds: [], started: false, done: false, deckFrom: 0 });
 
 /** True when the score was typed in rather than built from cards. */
 export const isTyped = (e) => e.manual !== '' && e.manual != null;
@@ -149,6 +150,7 @@ export function sanitizeGame(raw) {
   }
   g.started = raw.started === true && g.players.length >= 2;
   g.done = g.started && winnerIndex(g) >= 0;
+  g.deckFrom = Number.isInteger(raw.deckFrom) ? Math.max(0, Math.min(g.rounds.length, raw.deckFrom)) : 0;
   return g;
 }
 
@@ -168,6 +170,7 @@ export function sanitizeGame(raw) {
  *   { t: 'undo',    at }               remove the last round (`at` = current round count)
  *   { t: 'rematch' }                   clear scores, keep players
  *   { t: 'lobby' }                     back to the setup screen
+ *   { t: 'shuffle' }                   the deck was reshuffled (odds helper restarts its count)
  *
  * `at` makes bank/undo idempotent: a double tap, or a stale round sheet left
  * open, is rejected as 'stale' instead of creating a duplicate round.
@@ -185,7 +188,7 @@ export function applyOp(game, op) {
     case 'setup': {
       const players = sanitizePlayers(op.players);
       if (players.length < 2) return bad('Need at least 2 players');
-      Object.assign(g, { players, target: TARGETS.includes(op.target) ? op.target : 200, rounds: [], started: true });
+      Object.assign(g, { players, target: TARGETS.includes(op.target) ? op.target : 200, rounds: [], started: true, deckFrom: 0 });
       break;
     }
     case 'bank': {
@@ -209,15 +212,22 @@ export function applyOp(game, op) {
       if (!g.rounds.length) return stale('Nothing to undo');
       if (op.at !== g.rounds.length) return stale('Scores changed, so nothing was undone');
       g.rounds.pop();
+      g.deckFrom = Math.min(g.deckFrom, g.rounds.length);
       break;
     }
     case 'rematch':
       g.rounds = [];
+      g.deckFrom = 0;
       g.started = g.players.length >= 2;
       break;
     case 'lobby':
       g.started = false;
       g.rounds = [];
+      g.deckFrom = 0;
+      break;
+    case 'shuffle':
+      if (!g.started) return bad('Game has not started');
+      g.deckFrom = g.rounds.length;
       break;
     default:
       return bad('Unknown move');

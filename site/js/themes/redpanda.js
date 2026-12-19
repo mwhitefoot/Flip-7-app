@@ -1,11 +1,10 @@
 /** Red panda: bamboo, squeaks and marimba. */
-import { defineTheme, svg, tile, pick, eyes, mouth, hands, scatter } from './kit.js';
-import { tone, squeak, woodblock } from '../sound.js';
+import { defineTheme, randomAvatar, svg, tile, eyes, mouth, hands, scatter } from './kit.js';
+import { tone, squeak, woodblock, marimba } from '../sound.js';
 
 const BAMBOO = '<rect x="-3.5" y="-60" width="7" height="120" rx="3.5" fill="#7cb342"/><path d="M-3.5 -30 h7 M-3.5 0 h7 M-3.5 30 h7" stroke="#4e7d24" stroke-width="2"/><path d="M3 -30 q14 -6 22 2 q-12 4 -22 -2z M-3 0 q-14 -6 -22 2 q12 4 22 -2z" fill="#8bc34a"/>';
 const PAW = '<ellipse rx="6" ry="5"/><circle cx="-6" cy="-7" r="2.4"/><circle cx="-2" cy="-10" r="2.4"/><circle cx="2.5" cy="-10" r="2.4"/><circle cx="6.5" cy="-7" r="2.4"/>';
 const leaf = () => svg('<path d="M8 40 q20 -30 50 -20 q-24 26 -50 20z" fill="#8bc34a"/><path d="M8 40 q22 -12 50 -20" stroke="#4e7d24" stroke-width="2" fill="none"/>');
-const marimba = (notes, at = 0, step = 0.14) => notes.forEach((f, i) => { tone(f, f, 0.22, 'triangle', 0.13, at + i * step); tone(f * 4, f * 4, 0.04, 'sine', 0.03, at + i * step); });
 
 export default defineTheme({
   id: 'redpanda', name: 'Red panda', blurb: 'Bamboo and squeaks', group: 'Animals',
@@ -29,7 +28,7 @@ export default defineTheme({
   decor: () => svg(`<g>${[[20, 0], [46, 10], [196, 4], [222, 12]].map(([x, y]) => `<g transform="translate(${x} ${110 + y})">${BAMBOO.replaceAll('-60', '-120').replace('height="120"', 'height="240"')}</g>`).join('')}</g><path d="M0 200 Q120 170 240 200z" fill="#7cb342"/>`, 'deco big ground', '0 0 240 200'),
   flyer() {
     if (Math.random() < 0.4) return { glide: true, svg: leaf() };
-    return { glide: false, svg: this.avatar(pick(['#d2601f', '#c0461b', '#e8812f', '#a0522d']), pick(['happy', 'wide'])) };
+    return randomAvatar(this, ['#d2601f', '#c0461b', '#e8812f', '#a0522d']);
   },
   particles: { palette: ['#8bc34a', '#d2601f', '#fff4ec', '#ffcf4a', '#ff9a66'], shapes: ['leaf', 'heart', 'circle'] },
   words: { leader: 'Top panda', kicker: 'Cutest champion', steady: 'Munching bamboo', ready: 'Ready to play', more: 'More squeaks!', deal: 'Let the fun begin', again: 'Back to the bamboo' },

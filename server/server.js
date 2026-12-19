@@ -30,7 +30,7 @@ const MIME = {
 export const SECURITY_HEADERS = {
   'Content-Security-Policy': [
     "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
-    "font-src 'self'", "connect-src 'none'", "manifest-src 'self'", "media-src 'none'", "object-src 'none'",
+    "font-src 'self'", "connect-src 'none'", "manifest-src 'self'", "media-src 'self' blob:", "object-src 'none'",
     "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
   ].join('; '),
   'X-Content-Type-Options': 'nosniff',
@@ -77,8 +77,9 @@ export function createApp() {
     if (!f && !path.extname(p)) { p = '/index.html'; f = files.get(p); } // unknown page -> the app
     if (!f) return reply(res, 404, 'text/plain', 'Not found');
     const headers = { ...SECURITY_HEADERS, 'Content-Type': f.type, ETag: f.etag,
-      // HTML, JS and CSS always revalidate so updates show up straight away; fonts and icons can be cached.
-      'Cache-Control': /\.(woff2|png)$/.test(p) ? 'public, max-age=604800' : 'no-cache' };
+      // Everything revalidates (cheap 304s) so updates and new icons show up straight away;
+      // only fonts, which never change, are cached for a week.
+      'Cache-Control': p.endsWith('.woff2') ? 'public, max-age=604800' : 'no-cache' };
     if (req.headers['if-none-match'] === f.etag) { res.writeHead(304, headers); return res.end(); }
     res.writeHead(200, { ...headers, 'Content-Length': f.body.length });
     res.end(req.method === 'HEAD' ? undefined : f.body);

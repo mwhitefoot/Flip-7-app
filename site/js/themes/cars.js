@@ -1,10 +1,9 @@
 /** Cars: racing, revs and horns. */
 import { defineTheme, svg, tile, pick, eyes, scatter } from './kit.js';
-import { tone, engine, noise, woodblock } from '../sound.js';
+import { engine, noise, woodblock, horn } from '../sound.js';
 
 const CHECK = '<g>' + [0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => ((r + c) % 2 ? `<rect x="${c * 4}" y="${r * 4}" width="4" height="4"/>` : '')).join('')).join('') + '</g>';
 const sideCar = (c) => svg(`<path d="M4 40 q0 -8 8 -9 l8 -9 q3 -3 8 -3 h12 q5 0 8 4 l6 8 q10 1 10 9 v4 h-60z" fill="${c}"/><path d="M22 30 l5 -6 h8 v6z M38 30 v-6 h4 l5 6z" fill="#d9f2ff"/><circle cx="16" cy="44" r="7" fill="#2b2f36"/><circle cx="16" cy="44" r="3" fill="#cfd6df"/><circle cx="48" cy="44" r="7" fill="#2b2f36"/><circle cx="48" cy="44" r="3" fill="#cfd6df"/><path d="M0 36 h-10 M0 40 h-14" stroke="#aab4c3" stroke-width="2" stroke-linecap="round"/>`, 'av', '-14 0 78 64');
-const horn = (at = 0, vol = 0.07) => { tone(440, 440, 0.16, 'square', vol, at); tone(554, 554, 0.16, 'square', vol, at); };
 
 export default defineTheme({
   id: 'cars', name: 'Cars', blurb: 'Revs and chequered flags', group: 'Machines',
