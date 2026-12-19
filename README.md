@@ -1,6 +1,6 @@
 # Flip 7 scorekeeper
 
-A scorekeeper for the Flip 7 card game, with four themes to choose from: Cats, Space, Castles and Future. Add players, score each round by tapping the cards each player kept, race to 200, and celebrate the winner.
+A scorekeeper for the Flip 7 card game, with 15 themes, from cats and dragons to Christmas and cars. Add players, score each round by tapping the cards each player kept, race to 200, and celebrate the winner.
 
 One phone keeps score for the whole table. Everything runs on the phone, and the game is saved on it automatically.
 
@@ -10,41 +10,71 @@ Live at `https://flip-7-app.fly.dev`.
 
 ## Themes
 
-Each theme changes the whole app: colours, fonts, background, the players' characters, the wording, the confetti, the winner party and every sound.
+Each theme changes the whole app:
+- colours (with a dark version where it makes sense) and fonts
+- the background pattern
+- the players' characters, and the character peeking over the setup screen
+- the wording ("Top cat", "Pole position", "All hail")
+- the progress-track icon
+- the confetti shapes, the winner party and every sound
 
-| Theme | Characters | Look | Sounds | Winner party |
-|---|---|---|---|---|
-| Cats | Cats | Pink sky with cat faces and stars (follows light/dark mode) | Pops, chimes, synthesised meows | Rainbows, tumbling cats, hearts and stars, a chorus of meows |
-| Space | Aliens | Indigo night, planets and comets | Bloops, lasers, theremin, power-down | A ringed planet rises, rockets fly past, a lift-off whoosh |
-| Castles | Knights | Parchment and royal red by day, wine and gold by night | Lute plucks, bells, trumpet fanfare, a sad trombone for a bust | A castle with banners, flying crowns, fanfare, bells and cheering |
-| Future | Robots | Graphite with neon cyan, magenta and lime | Digital blips, glitches, synth arpeggios, robot chirps | A synthwave sun and neon grid, flying saucers, a synth sequence |
+| Group | Theme | Characters | Sounds |
+|---|---|---|---|
+| Animals | Cats | Cats | Pops, chimes and a chorus of meows |
+| | Red panda | Red pandas | Squeaks, bamboo knocks and a marimba |
+| | Axolotl | Axolotls | Bloops, giggles and a kalimba |
+| | Dinosaurs | Dinos | Stomps, jungle drums and roars |
+| Fantasy | Unicorns | Unicorns | Harp runs, twinkling bells and a whinny |
+| | Dragons | Dragons | Fire whooshes, wing beats and an epic fanfare |
+| | Castles | Knights | Lute plucks, bells, fanfares and a sad trombone |
+| Seasons | Christmas | Snowmen | Sleigh bells and Jingle Bells on chimes |
+| | Easter | Bunnies | Egg taps, birdsong and a flute |
+| | Halloween | Pumpkins | Ghostly ooos, bat squeaks and a spooky organ |
+| Explore | Space | Aliens | Bloops, lasers, theremin and a lift-off |
+| | Underwater | Octopuses | Bubbles, harp runs and whale song |
+| Machines | Cars | Cars | Clicks, horns, revs and tyre squeals |
+| | Planes | Planes | Cabin chimes and jet fly-pasts |
+| | Future | Robots | Blips, glitches and synth runs |
 
-Pick a theme on the setup screen, or at any time from **Menu → Change theme**.
+### Choosing a theme
+
+The setup screen shows the current theme as a card. Tap **Change**, or use **Menu → Change theme**, to open the theme picker:
+
+- **Preview at the top:** the theme drawn in its own colours and fonts, with its character in three moods, a description of its sounds, and a sample leader badge and button.
+- **Group chips:** All, Animals, Fantasy, Seasons, Explore and Machines, plus **Surprise me**.
+- **Theme cards:** every theme as a card painted in its own colours. Tapping a card previews it and plays its hello sound, without changing anything yet.
+- **Hear it:** plays a sample of that theme's sounds.
+- **Use / Keep:** applies the theme. **×** closes the picker and keeps the current theme.
 
 ## Code map
 
 ```
 site/                      Everything the phone downloads (served as static files)
-  index.html               Page skeleton: setup, board, round sheet, menus, winner overlay
+  index.html               Page skeleton: setup, board, round sheet, theme picker, menus, winner overlay
   manifest.webmanifest     "Add to Home Screen" settings (name, icon, full-screen)
-  css/app.css              All styles; section 1 holds the colour and font tokens for each theme
+  css/app.css              All styles; every colour and font is a CSS variable set from the theme
   js/rules.js              Flip 7 rules, validation and the game reducer (pure, fully tested)
-  js/themes.js             The four themes: characters, artwork, wording, particles and sounds
-  js/app.js                UI controller: screens, scoring sheet, theme picker, menus
-  js/sound.js              Synthesised sound building blocks (Web Audio, no audio files)
-  js/fx.js                 Confetti and flying characters, styled by the theme
+  js/themes/index.js       Theme registry, groups, and tokenStyle() which turns a palette into CSS variables
+  js/themes/kit.js         Shared theme helpers: SVG, faces, defaults, and the theme field reference
+  js/themes/<id>.js        One file per theme (15): art, palette, wording, particles and sounds
+  js/app.js                UI controller: screens, scoring sheet, theme card and picker, menus
+  js/sound.js              Synthesised sound building blocks, phone audio unlock, offline renderer for tests
+  js/fx.js                 Confetti shapes and flying characters, styled by the theme
   js/art.js                Small shared line icons
-  fonts/                   Self-hosted Fredoka, Nunito, Cinzel and Orbitron (SIL OFL, see LICENSE.txt)
+  fonts/                   Self-hosted Fredoka, Nunito, Cinzel, Orbitron and Creepster (SIL OFL, see LICENSE.txt)
   icons/                   App icon: icon.svg is the source, PNGs are rendered from it
 server/
   server.js                Zero-dependency Node static server with security headers
 test/
   rules.test.js            Scoring, validation and reducer
   themes.test.js           Every theme supplies every piece; all artwork is well-formed
+  contrast.test.js         Every theme's colours meet WCAG AA contrast, in light and dark
   server.test.js           Static serving, security headers, no path traversal
+tools/
+  check_sounds.py          Renders every sound of every theme in a browser and checks it's audible and not clipping
 docs/
   SECURITY.md              Threat model and controls
-  REVIEW.md                The 10-round review: what was checked, found and fixed
+  REVIEW.md                Review log: what was checked, found and fixed in each release
 Dockerfile, fly.toml       Deployment to Fly.io
 ```
 
@@ -60,7 +90,16 @@ Dockerfile, fly.toml       Deployment to Fly.io
 
 A bust scores 0. When someone has reached the target at the end of a round, the highest score wins. If the top scores are tied, play another round.
 
-**Adding a theme.** Add an object to `THEMES` in `themes.js` with the fields listed at the top of that file, and add a `:root[data-skin="<id>"]` token block in `app.css`. `test/themes.test.js` fails until every piece is there.
+**Adding a theme.**
+1. Copy any file in `site/js/themes/` to `<id>.js`. `kit.js` lists every field.
+2. Register it in `themes/index.js`.
+
+There's no CSS to write: the palette becomes CSS variables automatically. `npm test` fails until the theme has every piece and its colours pass the contrast check. `tools/check_sounds.py` then confirms its sounds are audible.
+
+**Sound on phones.** All sounds are synthesised, so the app uses no audio files.
+- **Unlocking:** the first tap anywhere unlocks audio.
+- **Silent switch:** on iPhone (Safari 16.4 and later), sounds play even with the ring/silent switch on. The app's own speaker button mutes everything.
+- **After interruptions:** audio is resumed automatically after a call or after switching apps.
 
 **Saving on the phone.** The game, the theme, the sound setting and any half-scored round are kept in `localStorage` under `flip7.v4`. Games from earlier versions are migrated automatically.
 
@@ -70,7 +109,7 @@ Needs Node 22 or later. There are no npm packages to install.
 
 ```
 npm start          # http://localhost:8080
-npm test           # rules, themes and server tests
+npm test           # rules, themes, contrast and server tests
 ```
 
 ## Deploying

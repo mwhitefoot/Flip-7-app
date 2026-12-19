@@ -7,9 +7,20 @@
  *   laser  fast falling zap            noise  filtered noise burst (whoosh, crackle, cheer)
  *   arp    a run of notes
  *
- * Browsers only allow audio after a tap, so the AudioContext is created on
- * the first sound, which always happens inside a tap handler. On iPhone the
- * ring/silent switch also mutes Web Audio.
+ *   woodblock, thump, bubble, jingle, engine, squeak, roar   (more character sounds)
+ *
+ * Making sound work on phones:
+ *   - Browsers only allow audio after a tap. unlockAudio() is called on the
+ *     first touch anywhere and plays a silent buffer, which unlocks iPhone audio.
+ *   - The context is resumed before every sound, because phones suspend or
+ *     "interrupt" it when the app goes to the background or a call comes in.
+ *   - On iPhone (Safari 16.4+), the audio session is set to "playback" so the
+ *     sounds play even with the ring/silent switch on. The app's own sound
+ *     button still mutes everything.
+ *
+ * Testing: renderOffline(fn) plays a sound into an OfflineAudioContext and
+ * returns its peak and loudness, so tests can prove each sound is audible
+ * and doesn't clip.
  */
 
 let ctx = null;
@@ -20,29 +31,79 @@ let noiseBuf = null;
 /** Turn every sound on or off. */
 export function setMuted(m) { muted = !!m; }
 
+/** Master gain and a limiter so big parties never clip. */
+function wire(c) {
+  const m = c.createGain();
+  m.gain.value = 1.4; // phone speakers are small: run hot and let the limiter catch peaks
+  // A hard limiter: leaves normal sounds alone, only catches peaks near full scale.
+  const limiter = c.createDynamicsCompressor();
+  limiter.knee.value = 0;
+  limiter.threshold.value = -3;
+  limiter.ratio.value = 20;
+  limiter.attack.value = 0.002;
+  limiter.release.value = 0.15;
+  m.connect(limiter).connect(c.destination);
+  return m;
+}
+
 /** A running AudioContext, or null if muted or unsupported. */
 function audio() {
   if (muted) return null;
   try {
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
-      master = ctx.createGain();
-      master.gain.value = 0.7;
-      const limiter = ctx.createDynamicsCompressor(); // keeps big parties from clipping
-      master.connect(limiter).connect(ctx.destination);
+      master = wire(ctx);
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running' && !ctx.startRendering) ctx.resume().catch(() => {}); // 'suspended' or iOS 'interrupted' (never on an offline test context)
     return ctx;
   } catch {
     return null;
   }
 }
 
-/** Gain envelope: fast attack, hold, exponential release. */
-function env(a, t, peak, dur, attack = 0.01) {
+/**
+ * Call from the first tap: creates the context, plays one silent sample
+ * (the iPhone unlock), and asks iOS to treat this as media playback.
+ */
+export function unlockAudio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* not supported */ }
+  const a = audio();
+  if (!a) return;
+  const b = a.createBuffer(1, 1, a.sampleRate);
+  const s = a.createBufferSource();
+  s.buffer = b;
+  s.connect(a.destination);
+  s.start(0);
+}
+
+/**
+ * Test helper: render fn() into an OfflineAudioContext.
+ * @returns {Promise<{peak:number, rms:number, audibleMs:number}>}
+ */
+export async function renderOffline(fn, seconds = 6) {
+  const saved = { ctx, master, muted, noiseBuf };
+  const off = new OfflineAudioContext(1, Math.ceil(44100 * seconds), 44100);
+  ctx = off; master = wire(off); muted = false; noiseBuf = null;
+  try { fn(); } catch (e) { ({ ctx, master, muted, noiseBuf } = saved); throw e; }
+  const buf = await off.startRendering();
+  ({ ctx, master, muted, noiseBuf } = saved);
+  const d = buf.getChannelData(0);
+  let peak = 0, sum = 0, loud = 0;
+  for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > peak) peak = v; sum += v * v; if (v > 0.01) loud++; }
+  return { peak, rms: Math.sqrt(sum / d.length), audibleMs: Math.round((loud / 44100) * 1000) };
+}
+
+/**
+ * Gain envelope: quick linear attack, hold at full level for the first third,
+ * then an exponential fade. The hold matters: without it short blips (taps)
+ * peak for an instant and are barely audible on a phone speaker.
+ */
+function env(a, t, peak, dur, attack = 0.008) {
   const g = a.createGain();
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(peak, t + attack);
+  const hold = Math.max(attack, dur * 0.35);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(peak, t + attack);
+  g.gain.setValueAtTime(peak, t + hold);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   return g;
 }
@@ -192,6 +253,80 @@ export function chirp(at = 0, n = 4, vol = 0.07) {
     const f = 300 + Math.random() * 900;
     tone(f, f * (0.8 + Math.random() * 0.5), 0.07, 'square', vol, at + i * 0.075);
   }
+}
+
+/** Woodblock / egg tap / bamboo knock: a short, bright knock. */
+export function woodblock(f = 900, at = 0, vol = 0.22) {
+  tone(f, f * 0.8, 0.07, 'sine', vol, at);
+  noise(0.025, 3000, 2500, vol * 0.4, at, 2);
+}
+
+/** Low thump: a stomp or drum. */
+export function thump(at = 0, f = 120, vol = 0.35) {
+  tone(f, 38, 0.28, 'sine', vol, at);
+  noise(0.08, 300, 120, vol * 0.3, at, 1);
+}
+
+/** A rising bubble pop. */
+export function bubble(at = 0, f = 300 + Math.random() * 300, vol = 0.14) {
+  tone(f, f * 3.2, 0.09, 'sine', vol, at);
+}
+
+/** Sleigh-bell jingle: bursts of bright filtered noise plus a tiny bell. */
+export function jingle(at = 0, n = 4, vol = 0.12) {
+  for (let i = 0; i < n; i++) {
+    noise(0.05, 7000, 6500, vol, at + i * 0.06, 8);
+    tone(2600 + Math.random() * 600, 2500, 0.06, 'triangle', vol * 0.3, at + i * 0.06);
+  }
+}
+
+/** Engine rev: buzzy sawtooth sliding through a low-pass filter. */
+export function engine(at = 0, from = 60, to = 180, dur = 0.9, vol = 0.14) {
+  const a = audio();
+  if (!a) return;
+  const t = a.currentTime + at;
+  const o = a.createOscillator();
+  const lp = a.createBiquadFilter();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(from, t);
+  o.frequency.exponentialRampToValueAtTime(to, t + dur * 0.7);
+  o.frequency.exponentialRampToValueAtTime(to * 0.8, t + dur);
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(400, t);
+  lp.frequency.exponentialRampToValueAtTime(1600, t + dur * 0.7);
+  o.connect(lp).connect(env(a, t, vol, dur, 0.05)).connect(master);
+  o.start(t);
+  o.stop(t + dur + 0.05);
+}
+
+/** Cute squeak: a quick up-down chirp. */
+export function squeak(at = 0, f = 1400, vol = 0.1) {
+  tone(f, f * 1.6, 0.06, 'sine', vol, at);
+  tone(f * 1.6, f * 1.1, 0.08, 'sine', vol, at + 0.06);
+}
+
+/** Roar: growling sawtooth sliding down, through a low-pass, plus breath. */
+export function roar(at = 0, f = 160, dur = 1, vol = 0.22) {
+  const a = audio();
+  if (!a) return;
+  const t = a.currentTime + at;
+  const o = a.createOscillator();
+  const lp = a.createBiquadFilter();
+  const lfo = a.createOscillator();
+  const lg = a.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(f, t);
+  o.frequency.exponentialRampToValueAtTime(f * 0.55, t + dur);
+  lfo.frequency.value = 28; // growl
+  lg.gain.value = f * 0.15;
+  lfo.connect(lg).connect(o.frequency);
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(900, t);
+  lp.frequency.exponentialRampToValueAtTime(300, t + dur);
+  o.connect(lp).connect(env(a, t, vol, dur, 0.08)).connect(master);
+  o.start(t); lfo.start(t);
+  o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+  noise(dur * 0.8, 700, 250, vol * 0.5, at, 0.8);
 }
 
 /** A short vibration on phones that support it (Android). */

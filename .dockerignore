@@ -3,3 +3,4 @@ test
 docs
 *.md
 node_modules
+tools

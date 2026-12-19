@@ -28,7 +28,7 @@ test('serves every module, font and icon the page needs', async () => {
   const html = await (await fetch(base + '/')).text();
   const css = await (await fetch(base + '/css/app.css')).text();
   const refs = [...html.matchAll(/(?:src|href)="(\/[^"]+)"/g), ...css.matchAll(/url\((\/[^)]+)\)/g)].map((m) => m[1]);
-  for (const js of ['app.js', 'rules.js', 'themes.js', 'sound.js', 'fx.js', 'art.js']) refs.push(`/js/${js}`);
+  for (const js of ['app.js', 'rules.js', 'themes/index.js', 'themes/kit.js', 'themes/christmas.js', 'sound.js', 'fx.js', 'art.js']) refs.push(`/js/${js}`);
   assert.ok(refs.length > 15);
   for (const ref of refs) assert.equal((await fetch(base + ref)).status, 200, ref);
 });

@@ -1,4 +1,33 @@
-# Review log, version 3.0 (December 2026)
+# Review log
+
+## Version 4.0 (December 2026): 15 themes, theme picker, new icon, reliable sound
+
+**What changed**
+- **11 new themes:** Christmas, Easter, Halloween, Underwater, Dinosaurs, Dragons, Unicorns, Cars, Planes, Red panda and Axolotl.
+- **New theme engine:** one file per theme, with colours supplied as data and turned into CSS variables. A preview card can therefore paint any theme in its real colours.
+- **Theme picker** with a live preview, group chips, Hear it and Surprise me. Choosing a theme is a deliberate step: previewing never changes the app.
+- **New Home Screen icon:** a fan of cards with a rainbow 7, with a cat and a dinosaur peeking over. The icon is fixed once added to a Home Screen, so it now represents the game rather than one theme. Inside the app, the header shows the current theme's character.
+
+**Checks and what they found**
+
+| Check | Found | Fixed |
+|---|---|---|
+| Rendered every sound of every theme (105) offline in a browser and measured its peak and audible length | Most taps were about 2% of full scale, so barely audible on a phone. The limiter's soft knee squashed quiet sounds, and the envelopes peaked for an instant. | A hard limiter that only catches peaks, a hotter master level, and a hold stage in every envelope. All 105 now pass: audible and never clipping. Re-run any time with `tools/check_sounds.py`. |
+| iPhone sound reliability (code review) | No unlock on first touch; audio could stay "interrupted" after a call; muted by the silent switch | Unlock on first touch, resume before every sound, and set the audio session to playback (Safari 16.4 and later) |
+| Palette contrast test for all 26 theme/mode combinations (new automated test) | None | - |
+| Browser contrast and tap-target check on every screen, all 26 combinations | None | - |
+| Browser contrast check inside the picker, previewing every theme | Fails measured mid-fade | Removed the fade; 0 issues |
+| Screenshots of all 15 themes: board, round sheet, winner; picker in light and dark | "Underwater" broke mid-word on its card; the leader badge was cut off in the preview; Cars' tyres were invisible in dark mode; Halloween's bat confetti was drawn ten times too big | All fixed and re-checked |
+| A full game in each of the 11 new themes, plus 12 players on a 360px phone | None | - |
+| Logo: two concepts compared at 512, 120 and 60 px | Peeking characters were hidden behind the cards in the first draft | Redrawn; the chosen design reads at 60 px |
+
+**Known limits**
+- **Ear test:** sound levels are measured and balanced, but taste still needs a human ear. Each theme's `sfx` block is where to tweak a sound.
+- **Updating the icon:** a phone that already has the app on its Home Screen keeps the old icon until the shortcut is removed and added again.
+
+---
+
+## Version 3.0 (December 2026)
 
 Version 3.0 adds four themes, a new app icon and removes online play. Before release it went through ten review rounds from four viewpoints: CTO, user, player and reviewer. Each round used real checks (automated tests, browser runs and measurements), not opinion alone. Findings were fixed before the next round.
 

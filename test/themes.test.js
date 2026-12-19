@@ -5,26 +5,30 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { THEMES, THEME_IDS, themeOf } from '../site/js/themes.js';
+import { THEMES, THEME_IDS, GROUPS, themeOf, tokenStyle, TOKEN_KEYS } from '../site/js/themes/index.js';
 import { COLORS } from '../site/js/rules.js';
 
 const WORDS = ['leader', 'kicker', 'steady', 'ready', 'more', 'deal', 'again'];
 const SFX = ['tap', 'untap', 'chime', 'bust', 'flip7', 'win', 'hello'];
 const balanced = (s) => (s.match(/<svg/g) || []).length === (s.match(/<\/svg>/g) || []).length;
 
-test('there are exactly four themes in picker order', () => {
-  assert.deepEqual(THEME_IDS, ['cats', 'space', 'castles', 'future']);
+test('15 themes, every group used, unknown ids fall back to cats', () => {
+  assert.equal(THEME_IDS.length, 15);
+  assert.equal(new Set(THEME_IDS).size, 15);
+  for (const g of GROUPS) assert.ok(THEME_IDS.some((id) => THEMES[id].group === g), g);
   assert.equal(themeOf('nope').id, 'cats');
 });
 
 for (const id of THEME_IDS) {
   const t = THEMES[id];
   test(`${id}: has every field`, () => {
-    for (const k of ['id', 'name', 'blurb', 'meta', 'mascotColor', 'tile', 'avatar', 'mascot', 'finish', 'trophy', 'pattern', 'decor', 'flyer', 'particles', 'words', 'sfx']) assert.ok(t[k], `${id}.${k}`);
+    for (const k of ['id', 'name', 'blurb', 'group', 'hear', 'palette', 'font', 'mascotColor', 'avatar', 'mascot', 'finish', 'trophy', 'pattern', 'decor', 'flyer', 'particles', 'words', 'sfx']) assert.ok(t[k], `${id}.${k}`);
+    assert.ok(t.blurb.length <= 26, `${id} blurb too long for a card`);
+    for (const dark of [false, true]) { const css = tokenStyle(t, dark); for (const k of TOKEN_KEYS) assert.match(css, new RegExp(`--${k}:#[0-9a-f]{6}`), `${id} token ${k}`); }
     for (const w of WORDS) assert.equal(typeof t.words[w], 'string', `${id}.words.${w}`);
     for (const s of SFX) assert.equal(typeof t.sfx[s], 'function', `${id}.sfx.${s}`);
     assert.ok(t.particles.palette.length && t.particles.shapes.length);
-    assert.match(t.meta, /^#[0-9a-f]{6}$/i);
+    for (const sh of t.particles.shapes) assert.ok(['heart', 'star', 'spark', 'circle', 'ring', 'diamond', 'hex', 'rect', 'snow', 'egg', 'bat', 'bubble', 'leaf', 'flame'].includes(sh), `${id} shape ${sh}`);
   });
   test(`${id}: artwork is well-formed`, () => {
     for (const c of COLORS) for (const mood of ['happy', 'sad', 'wide']) {

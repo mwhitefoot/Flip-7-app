@@ -1,12 +1,21 @@
 /*
  * app.css - Flip 7 scorekeeper styles.
- * Sections: 1 fonts & theme tokens  2 base  3 header  4 setup & theme picker
- *           5 board  6 history  7 round sheet  8 menus  9 winner  10 toasts & motion
+ * Sections: 1 fonts & tokens  2 base  3 header  4 setup & theme card  5 board
+ *           6 history  7 round sheet  8 menus & theme picker  9 winner
+ *           10 toasts & motion  11 wide-font tweaks
  *
- * Themes: every colour and font is a token (--bg, --ink, --fd ...). The cats
- * theme is the default on :root; the others override the tokens under
- * :root[data-skin="space" | "castles" | "future"]. Cats and Castles follow the
- * phone's light/dark setting; Space and Future are always dark.
+ * Themes: every colour and font is a CSS variable. js/app.js sets them on
+ * <html> from the current theme (themes/index.js tokenStyle), and the theme
+ * picker sets the same variables on each preview card, so a card always shows
+ * the real colours. The values below are only the Cats defaults for the very
+ * first paint.
+ *   --bg --card --ink --soft --line --field     surfaces and text
+ *   --btn --btnInk --btnSh                       main button
+ *   --sun --sunSh                                highlight (always dark text on it)
+ *   --accent                                     decoration (focus rings, underlines)
+ *   --fd --fdw / --fh --fhw                      UI font / heading font
+ * Attributes on <html>: data-skin (theme id), data-wide (wide display font),
+ * data-glow (neon outlines).
  */
 
 /* 1. Fonts (self-hosted, no third-party requests) and design tokens ------- */
@@ -20,60 +29,37 @@
 @font-face{font-family:Cinzel;font-weight:900;font-display:swap;src:url(/fonts/cinzel-latin-900-normal.woff2) format("woff2")}
 @font-face{font-family:Orbitron;font-weight:600;font-display:swap;src:url(/fonts/orbitron-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Orbitron;font-weight:800;font-display:swap;src:url(/fonts/orbitron-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Creepster;font-weight:400;font-display:swap;src:url(/fonts/creepster-latin-400-normal.woff2) format("woff2")}
 
 :root{
   color-scheme:light dark;
-  --fd:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;   /* display */
-  --fb:Nunito,system-ui,sans-serif;                           /* body */
-  --bg:light-dark(#ffb5ca,#2b1832);    /* pink sky / plum night */
-  --card:light-dark(#fffaf6,#3b2443);
-  --ink:light-dark(#3a1f3d,#fcf0f6);
-  --soft:light-dark(#74506f,#cdb2c8);
-  --line:light-dark(#f4e0e9,#523660);
-  --plum:light-dark(#4a2350,#ffd84d);  /* primary button */
-  --plumInk:light-dark(#fff,#3a1f3d);
-  --plumSh:light-dark(#2a0f30,#c99a00);
-  --field:light-dark(#fff,#2b1832);
-  --sun:#ffc93c;--sunSh:#c99a00;--pink:#ff5d8f;--mint:#20b487;--red:#ef4a3c;
-  /* Text-safe status colours (white text on these is 5:1 or better; on cards, 5:1 or better) */
-  --okBg:#0f7a57;--f7Bg:#c2185b;--bustBg:#c62828;--f7Ink:light-dark(#c2185b,#ff8fb8);--bustInk:light-dark(#c62828,#ff8a80);
-  --shadow:0 6px 0 rgba(58,31,61,.14);
-  --fdw:700;          /* display weight */
-  --track:0;          /* display letter-spacing */
+  --fd:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;--fdw:700;
+  --fh:var(--fd);--fhw:var(--fdw);
+  --fb:Nunito,system-ui,sans-serif;
+  --bg:light-dark(#ffb5ca,#2b1832);--card:light-dark(#fffaf6,#3b2443);--ink:light-dark(#3a1f3d,#fcf0f6);
+  --soft:light-dark(#74506f,#cdb2c8);--line:light-dark(#f4e0e9,#523660);--field:light-dark(#fff,#2b1832);
+  --btn:light-dark(#4a2350,#ffd84d);--btnInk:light-dark(#fff,#3a1f3d);--btnSh:light-dark(#2a0f30,#c99a00);
+  --sun:#ffc93c;--sunSh:#c99a00;--accent:#ff5d8f;
+  --mint:#20b487;--red:#ef4a3c;
+  /* Text-safe status colours, the same in every theme (white text on these is 5:1 or better) */
+  --okBg:#0f7a57;--f7Bg:#c2185b;--bustBg:#c62828;
+  --f7Ink:light-dark(#c2185b,#ff8fb8);--bustInk:light-dark(#c62828,#ff8a80);
+  --shadow:0 6px 0 rgba(0,0,0,.14);
 }
-/* Space: deep indigo night, warm orange buttons, soft lilac text */
-:root[data-skin=space]{color-scheme:dark;
-  --bg:#17153b;--card:#25225c;--ink:#f3f0ff;--soft:#b3adeb;--line:#3a3688;--field:#1b1946;
-  --plum:#ffb347;--plumInk:#1b1440;--plumSh:#b8741c;--sun:#ffd84d;--sunSh:#b8901c;--pink:#ff6fae;--mint:#3ddc97;--red:#ff5c6c;
-  --shadow:0 6px 0 rgba(0,0,0,.32)}
-/* Castles: parchment and royal red by day, wine and gold by night */
-:root[data-skin=castles]{
-  --fd:Cinzel,Georgia,"Times New Roman",serif;--fdw:900;
-  --bg:light-dark(#e9d9b4,#24120f);--card:light-dark(#fff8e8,#3a1f1b);--ink:light-dark(#3b1f14,#f7ead0);
-  --soft:light-dark(#7a5a40,#cdb293);--line:light-dark(#efe0bf,#5a3430);--field:light-dark(#fffdf6,#2a1512);
-  --plum:light-dark(#8e1b25,#e3b23c);--plumInk:light-dark(#fff3d6,#24120f);--plumSh:light-dark(#560f16,#9c7a1c);
-  --sun:#e3b23c;--sunSh:#9c7a1c;--pink:light-dark(#c2263a,#ff7b8a);--mint:#2e8b57;--red:light-dark(#b3262e,#ff6b6b);
-  --shadow:0 6px 0 rgba(59,31,20,.16)}
-/* Future: graphite with neon cyan, magenta and lime */
-:root[data-skin=future]{color-scheme:dark;
-  --fd:Orbitron,"Segoe UI",system-ui,sans-serif;--fdw:800;--track:.02em;
-  --bg:#0b0f17;--card:#131a26;--ink:#e6faff;--soft:#8fb0c4;--line:#22314a;--field:#0b111b;
-  --plum:#19e3ff;--plumInk:#041018;--plumSh:#0a7d92;--sun:#b6ff3b;--sunSh:#6a9a1a;--pink:#ff3df2;--mint:#2ef2a0;--red:#ff4d6d;
-  --shadow:0 6px 0 rgba(0,0,0,.45)}
-:root[data-skin=future] .pcard,:root[data-skin=future] .panel,:root[data-skin=future] .hwrap{outline:1px solid rgba(25,227,255,.25)}
+:root[data-glow] .pcard,:root[data-glow] .panel,:root[data-glow] .hwrap{outline:1px solid color-mix(in srgb,var(--btn) 30%,transparent)}
 
 /* 2. Base ------------------------------------------------------------------ */
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
 body{margin:0;min-height:100dvh;background:var(--pat,none) 0 0/260px 260px,var(--bg);color:var(--ink);font:700 16px/1.45 var(--fb);overflow-x:clip;-webkit-tap-highlight-color:transparent}
-h1,h2,h3{font-family:var(--fd);font-weight:var(--fdw);letter-spacing:var(--track);line-height:1.05;margin:0}
+h1,h2,h3{font-family:var(--fh);font-weight:var(--fhw);line-height:1.05;margin:0}
 button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:44px;color:inherit;background:none;touch-action:manipulation}
 button:disabled{opacity:.35;cursor:default}
-button:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button:focus-visible,input:focus-visible,tr:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 input{font:inherit}
 .hide{display:none!important}
-.btn{background:var(--plum);color:var(--plumInk);font:600 19px var(--fd);padding:14px 22px;box-shadow:0 5px 0 var(--plumSh);transition:transform .08s,box-shadow .08s}
-.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--plumSh)}
+.btn{background:var(--btn);color:var(--btnInk);font:600 19px var(--fd);padding:14px 22px;box-shadow:0 5px 0 var(--btnSh);transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--btnSh)}
 .btn.sun{background:var(--sun);color:#2a1530;box-shadow:0 5px 0 var(--sunSh)}
 .soft{background:var(--line);color:var(--ink);font-weight:900;padding:10px 16px}
 .lead{margin:0 0 18px;color:var(--soft)}
@@ -100,19 +86,16 @@ input{font:inherit}
 @keyframes bob{50%{transform:translateY(-6px) rotate(2deg)}}
 .panel{background:var(--card);border-radius:28px;padding:24px 20px;box-shadow:0 10px 0 rgba(58,31,61,.16);position:relative}
 .panel h2{font-size:34px;margin-bottom:4px}
-.worlds{padding:18px 16px}
-.worlds h3{font-size:22px;margin:0 4px 12px;padding-right:112px}
-.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tile{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;text-align:left;padding:10px 12px;border-radius:20px;border:3px solid transparent;background-color:var(--tbg);background-size:180px 180px;color:var(--tink);min-height:68px;position:relative}
-.tile .av{width:44px;height:44px}
-.tile b{display:block;font-size:18px;line-height:1.1}
-.tile small{display:block;font-size:12.5px;font-weight:800;opacity:.85;line-height:1.25}
-.tile.on{border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
-.tile .tick{position:absolute;top:-8px;left:-8px;box-shadow:0 0 0 3px var(--card);width:24px;height:24px;border-radius:99px;background:var(--ink);color:var(--card);display:none;place-items:center}
-.tile .tick svg{width:15px;height:15px}
-.tile.on .tick{display:grid}
-.tile[data-id=cats] b{font-family:Fredoka,sans-serif}.tile[data-id=space] b{font-family:Fredoka,sans-serif}
-.tile[data-id=castles] b{font-family:Cinzel,serif;font-weight:900;font-size:16px}.tile[data-id=future] b{font-family:Orbitron,sans-serif;font-weight:800;font-size:15px}
+/* Theme card on the setup screen: shows the current theme, opens the picker */
+.themecard{padding:16px}
+.themecard .lbl{margin:0 4px 8px}
+.curTheme{width:100%;display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;border-radius:20px;background:var(--bg) var(--pat) 0 0/180px 180px;color:var(--ink);text-align:left;border:3px solid var(--line)}
+.curTheme .av{width:64px;height:64px}
+.curTheme b{display:block;font:var(--fhw) 22px var(--fh);line-height:1.1}
+.curTheme small{display:block;font-weight:800;font-size:14px;color:var(--ink);opacity:.85}
+.curTheme .chg{background:var(--btn);color:var(--btnInk);font-weight:900;font-size:15px;padding:10px 14px;border-radius:14px;box-shadow:0 3px 0 var(--btnSh);white-space:nowrap}
+.swatch{display:flex;gap:4px;margin-top:6px}
+.swatch i{width:14px;height:14px;border-radius:99px;box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
 .addrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
 .addrow input{width:100%;border:3px solid var(--line);background:var(--field);color:var(--ink);border-radius:18px;padding:12px 16px;min-height:60px;font-size:20px;font-weight:800}
 .addrow input::placeholder{color:var(--soft);font-weight:700}
@@ -127,7 +110,7 @@ input{font:inherit}
 .lbl{font-size:14px;font-weight:900;color:var(--soft);margin:18px 0 8px}
 .seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:var(--line);padding:5px;border-radius:18px}
 .seg button{font:600 18px var(--fd);border-radius:13px}
-.seg button.on{background:var(--card);box-shadow:0 3px 0 rgba(0,0,0,.15),inset 0 -4px 0 var(--pink);color:var(--ink)}
+.seg button.on{background:var(--card);box-shadow:0 3px 0 rgba(0,0,0,.15),inset 0 -4px 0 var(--accent);color:var(--ink)}
 .go{width:100%;margin-top:22px;font-size:22px;padding:18px}
 
 /* 5. Board ----------------------------------------------------------------- */
@@ -156,7 +139,7 @@ input{font:inherit}
 .badge.bust{background:var(--bustBg)}
 .badge.f7{background:var(--f7Bg)}
 .dock{position:fixed;left:0;right:0;bottom:0;padding:14px 16px max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5;pointer-events:none}
-.dock .btn{pointer-events:auto;font-size:22px;padding:18px 28px;flex:1;max-width:520px;box-shadow:0 5px 0 var(--plumSh),0 10px 30px rgba(58,31,61,.3)}
+.dock .btn{pointer-events:auto;font-size:22px;padding:18px 28px;flex:1;max-width:520px;box-shadow:0 5px 0 var(--btnSh),0 10px 30px rgba(58,31,61,.3)}
 
 /* 6. History --------------------------------------------------------------- */
 .hist{margin-top:30px}
@@ -236,25 +219,58 @@ td.note{text-align:left;padding:18px;position:static}
 .menu .sbody{height:auto;max-height:92dvh;overflow-y:auto;padding:0 16px max(18px,env(safe-area-inset-bottom));border-radius:28px 28px 0 0}
 .menu .shead{padding-left:0;padding-right:0}
 .menu .sbody>button{width:100%;margin-top:10px;font-size:18px;min-height:56px}
-#themes .tgrid{margin-bottom:6px}
 .menu .danger{background:none;color:var(--red);font-weight:900}
+
+/* Theme picker: a live preview on top, group chips, then every theme as a
+   card painted in its own colours (each card sets the theme's variables). */
+#themes .sbody{height:min(100dvh,900px)}
+@media(max-width:600px){#themes .sbody{border-radius:0;height:100dvh}}
+.pv{margin:0 16px;border-radius:24px;padding:14px;background:var(--bg) var(--pvpat) 0 0/200px 200px;color:var(--ink);display:grid;grid-template-columns:88px minmax(0,1fr);gap:4px 14px;align-items:center}
+.pv .hero .av{width:88px;height:88px;animation:pop .35s}
+.pv .moods{display:flex;gap:4px;justify-content:center;margin-top:4px}
+.pv .moods .av{width:26px;height:26px}
+.pv h3{font:var(--fhw) 26px var(--fh);line-height:1.05}
+.pv .grp{display:inline-block;font:800 12px var(--fb);background:var(--card);color:var(--ink);border-radius:99px;padding:2px 9px;margin-top:4px}
+.pv p{margin:6px 0 0;font-size:14px;line-height:1.35}
+.pv .hearL{font-weight:800}
+.pv .sample{grid-column:1/-1;display:flex;gap:8px;align-items:center;margin-top:8px;background:var(--card);border-radius:16px;padding:8px 10px}
+.pv .sample .av{width:34px;height:34px;flex:none}
+.pv .sample em{flex:1;min-width:0;font:800 12px var(--fb);font-style:normal;color:var(--ink);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pv .sample em b{background:var(--sun);color:#2a1530;border-radius:99px;padding:3px 8px}
+.pv .sample .fake{background:var(--btn);color:var(--btnInk);font:600 14px var(--fd);border-radius:12px;padding:8px 10px;box-shadow:0 3px 0 var(--btnSh);white-space:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 8px;scrollbar-width:none;flex:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:8px 14px;border-radius:99px;background:var(--line);color:var(--ink);font-weight:900;font-size:14px}
+.chips button[aria-selected=true]{background:var(--ink);color:var(--card)}
+.tlist{flex:1;overflow-y:auto;padding:4px 16px 16px;--pickInk:var(--ink);--pickBg:var(--card)}
+.tlist h4{margin:12px 2px 8px;font:900 13px var(--fb);color:var(--soft);text-transform:none}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tcard{display:grid;grid-template-columns:40px minmax(0,1fr);gap:10px;align-items:center;text-align:left;padding:10px;border-radius:18px;background:var(--bg) var(--tpat) 0 0/160px 160px;color:var(--ink);border:3px solid transparent;position:relative;min-height:70px}
+.tcard .av{width:40px;height:40px}
+.tcard b{display:block;font:var(--fhw) 16px var(--fh);line-height:1.1;overflow-wrap:break-word;hyphens:manual}
+.tcard small{display:block;font:800 12px var(--fb);opacity:.9;line-height:1.25}
+.tcard[aria-selected=true]{outline:3px solid var(--pickInk);outline-offset:2px}
+.tcard .now{position:absolute;top:-8px;right:8px;background:var(--pickInk);color:var(--pickBg);font:900 11px var(--fb);border-radius:99px;padding:2px 8px}
+#themes .sfoot{grid-template-columns:1fr 2fr}
+#hearBtn{display:flex;align-items:center;justify-content:center;gap:6px}
+#hearBtn svg{width:18px;height:18px}
 
 /* 9. Winner ---------------------------------------------------------------- */
 .win{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 50% 40%,rgba(255,201,60,.35),transparent 60%),rgba(43,24,50,.72);overflow:hidden;overflow:clip} /* clip: flyers sit off-screen, and a focused button must not scroll the overlay */
 .deco{position:absolute;pointer-events:none}
 .deco.big{width:min(130vw,900px);left:50%;bottom:-6vh;transform:translateX(-50%);opacity:.95;animation:rise 1.2s cubic-bezier(.2,.9,.3,1.2) both}
 .deco.small{width:min(34vw,180px);left:6%;top:4vh;opacity:.75;animation:rise2 1.2s .4s cubic-bezier(.2,.9,.3,1.2) both}
-:root[data-skin=cats] .deco.small{width:min(80vw,520px);opacity:.6}
-:root[data-skin=space] .deco.big{width:min(110vw,620px);bottom:-30vh}
-:root[data-skin=future] .deco.big,:root[data-skin=castles] .deco.big{width:min(120vw,760px);bottom:0}
+.deco.small.wide{width:min(80vw,520px);opacity:.6}
+.deco.big.low{width:min(110vw,620px);bottom:-30vh}
+.deco.big.ground{width:min(120vw,760px);bottom:0}
 @keyframes rise{from{transform:translateX(-50%) scale(.2);opacity:0}}
 @keyframes rise2{from{transform:scale(.2);opacity:0}}
 .wcard{position:relative;z-index:2;background:var(--card);border-radius:32px;padding:26px 22px 22px;text-align:center;max-width:400px;width:100%;animation:pop .7s;box-shadow:0 12px 0 rgba(0,0,0,.25);max-height:calc(100dvh - 40px);overflow-y:auto}
 .wav{width:110px;height:110px;margin:-6px auto 4px;position:relative}
 .wav .av{width:110px;height:110px}
 .trophy{position:absolute;left:50%;top:-30px;width:60px;transform:translateX(-50%) rotate(-8deg)}
-.kicker{font:600 18px var(--fd);color:var(--soft)}
-.big{font:700 52px var(--fd);line-height:1;margin:6px 0;overflow-wrap:anywhere}
+.kicker{font:var(--fhw) 18px var(--fh);color:var(--soft)}
+.big{font:var(--fhw) 52px var(--fh);line-height:1;margin:6px 0;overflow-wrap:anywhere}
 .wcard p{color:var(--soft);margin:4px 0 16px}
 .podium{display:grid;gap:6px;margin:0 0 18px;text-align:left}
 .podium div{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--line);font-weight:900}
@@ -280,14 +296,13 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .toast{animation-name:popT}@keyframes popT{from{transform:translateX(-50%) scale(.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* 11. Theme typography tweaks: Cinzel and Orbitron are wider than Fredoka ---- */
-:root[data-skin=future] .roundtag h2,:root[data-skin=castles] .roundtag h2{font-size:36px}
-:root[data-skin=future] .ptotal{font-size:34px}
-:root[data-skin=future] .pname,:root[data-skin=castles] .pname{font-size:18px}
-:root[data-skin=future] .logo h1,:root[data-skin=castles] .logo h1{font-size:26px}
-:root[data-skin=future] .who .num{font-size:40px}
-:root[data-skin=future] .c{font-size:clamp(19px,5vw,25px)}
-:root[data-skin=future] .big,:root[data-skin=castles] .big{font-size:40px}
-:root[data-skin=future] .btn,:root[data-skin=future] .seg button,:root[data-skin=future] .m{font-size:15px;letter-spacing:.02em}
-:root[data-skin=future] .go,:root[data-skin=future] .dock .btn{font-size:17px}
-:root[data-skin=castles] .btn{font-weight:900}
+/* 11. Wide display fonts (Cinzel, Orbitron) need a little less size ---------- */
+[data-wide] .roundtag h2{font-size:36px}
+[data-wide] .ptotal{font-size:34px}
+[data-wide] .pname{font-size:18px}
+[data-wide] .logo h1{font-size:26px}
+[data-wide] .who .num{font-size:40px}
+[data-wide] .c{font-size:clamp(19px,5vw,25px)}
+[data-wide] .big{font-size:40px}
+[data-wide] .btn,[data-wide] .seg button,[data-wide] .m{font-size:15px}
+[data-wide] .go,[data-wide] .dock .btn{font-size:17px}

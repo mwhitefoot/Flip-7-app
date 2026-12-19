@@ -3,7 +3,7 @@
  *
  * Index
  *   1. State and persistence      G (the game), local (this phone's settings)
- *   2. Themes                     apply a theme, the theme picker
+ *   2. Themes                     apply a theme; the theme picker (preview, groups, hear it)
  *   3. Moves                      dispatch(): every change goes through rules.applyOp
  *   4. Setup screen               players and target
  *   5. Board and history          leaderboard, progress tracks, round table
@@ -18,8 +18,8 @@
  */
 import * as R from './rules.js';
 import { ICONS } from './art.js';
-import { THEMES, THEME_IDS, themeOf } from './themes.js';
-import { setMuted, buzz } from './sound.js';
+import { THEMES, THEME_IDS, GROUPS, themeOf, tokenStyle } from './themes/index.js';
+import { setMuted, buzz, unlockAudio } from './sound.js';
 import { initFx, burst, rain, flyers } from './fx.js';
 
 const $ = (id) => document.getElementById(id);
@@ -87,38 +87,112 @@ function load() {
 /* 2. Themes                                                                 */
 /* ======================================================================== */
 
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+
 /** Switch the whole app to a theme: colours, fonts, background, art and sounds. */
 function applyTheme(id) {
   T = themeOf(id);
   local.skin = T.id;
   const root = document.documentElement;
+  root.setAttribute('style', `${tokenStyle(T, darkQuery.matches)};--pat:${T.pattern()}`);
   root.dataset.skin = T.id;
-  root.style.setProperty('--pat', T.pattern());
-  document.querySelector('meta[name="theme-color"]').content = T.meta;
-  $('logo').innerHTML = T.id === 'cats' ? '<img src="/icons/icon-192.png" alt="" width="52" height="52">' : T.avatar(T.mascotColor, 'happy');
+  root.toggleAttribute('data-wide', !!T.font.wide);
+  root.toggleAttribute('data-glow', !!T.font.glow);
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim();
+  $('logo').innerHTML = T.avatar(T.mascotColor, 'happy');
+}
+// Follow the phone's light/dark setting live (themes with both palettes).
+darkQuery.addEventListener('change', () => { applyTheme(T.id); render(); });
+
+/** The theme card on the setup screen. */
+function renderThemeCard() {
+  const p = (T.palette[darkQuery.matches ? 'dark' : 'light'] || T.palette.dark || T.palette.light);
+  $('themeOpen').innerHTML = `${T.avatar(T.mascotColor, 'happy')}<span><b>${T.name}</b><small>${T.blurb}</small>
+    <span class="swatch" aria-hidden="true">${[p.bg, p.btn, p.sun, p.accent].map((c) => `<i style="background:${c}"></i>`).join('')}</span></span><span class="chg">Change</span>`;
+  $('themeOpen').setAttribute('aria-label', `Theme: ${T.name}. Change theme`);
 }
 
-/** Tiles for the theme picker (setup screen and menu sheet). Each tile previews its own colours. */
-function renderThemeGrid(el) {
-  el.innerHTML = THEME_IDS.map((id) => {
-    const t = THEMES[id];
-    const on = id === T.id;
-    return `<button class="tile ${on ? 'on' : ''}" data-id="${id}" role="radio" aria-checked="${on}" style="--tbg:${t.tile.bg};--tink:${t.tile.ink}">${t.avatar(t.mascotColor, 'happy')}<span><b>${t.name}</b><small>${t.blurb}</small></span><span class="tick">${ICONS.check}</span></button>`;
+/* ---- Theme picker --------------------------------------------------------
+ * Opens on the current theme. Tapping a card previews it (and plays its
+ * hello sound) without changing the app; "Hear it" plays a sample; "Use"
+ * applies it. Closing with × keeps the old theme.
+ */
+const picker = { id: 'cats', group: 'All' };
+const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
+
+function openPicker() {
+  picker.id = T.id;
+  picker.group = 'All';
+  renderPicker(true);
+  show('themes');
+}
+
+function renderPicker(scroll = false) {
+  const c = THEMES[picker.id];
+  const dark = darkQuery.matches;
+  // Preview, painted in the candidate theme's own colours.
+  const pv = $('pv');
+  pv.setAttribute('style', `${tokenStyle(c, dark)};--pvpat:${c.pattern()}`);
+  pv.innerHTML = `<div><div class="hero">${c.avatar(c.mascotColor, 'happy')}</div>
+      <div class="moods">${['wide', 'sad'].map((m) => c.avatar(c.mascotColor, m)).join('')}</div></div>
+    <div><h3>${c.name}</h3><span class="grp">${c.group}</span><p>${c.blurb}</p><p class="hearL">♪ ${c.hear}</p></div>
+    <div class="sample">${c.avatar('#4d8cf5', 'wide')}<em><b>${c.words.leader}</b></em><span class="fake" aria-hidden="true">${c.words.deal}</span></div>`;
+  // Group chips.
+  $('tchips').innerHTML = ['All', ...GROUPS].map((g) => `<button role="tab" aria-selected="${g === picker.group}" data-g="${g}">${g}</button>`).join('')
+    + '<button data-g="random" aria-label="Surprise me: pick a random theme">Surprise me</button>';
+  // Theme cards, each painted in its own theme.
+  const groups = picker.group === 'All' ? GROUPS : [picker.group];
+  $('tlist').innerHTML = groups.map((g) => {
+    const ids = THEME_IDS.filter((id) => THEMES[id].group === g);
+    return `${picker.group === 'All' ? `<h4>${g}</h4>` : ''}<div class="tgrid">${ids.map((id) => {
+      const t = THEMES[id];
+      return `<button class="tcard" role="option" data-id="${id}" aria-selected="${id === picker.id}" style="${tokenStyle(t, dark)}">${t.avatar(t.mascotColor, 'happy')}<span><b>${t.name}</b><small>${t.blurb}</small></span>${id === T.id ? '<span class="now">In use</span>' : ''}</button>`;
+    }).join('')}</div>`;
   }).join('');
-  el.querySelectorAll('.tile').forEach((b) => { b.style.backgroundImage = THEMES[b.dataset.id].pattern(); });
+  $('tlist').querySelectorAll('.tcard').forEach((b) => b.style.setProperty('--tpat', THEMES[b.dataset.id].pattern()));
+  $('hearBtn').innerHTML = `${PLAY} Hear it`;
+  $('useBtn').textContent = picker.id === T.id ? `Keep ${c.name}` : `Use ${c.name}`;
+  if (scroll) $('tlist').querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'center' });
 }
 
-function chooseTheme(id) {
+function previewTheme(id) {
   if (!THEMES[id]) return;
-  applyTheme(id);
+  picker.id = id;
+  renderPicker();
+  THEMES[id].sfx.hello();
+}
+
+$('tlist').addEventListener('click', (e) => { const b = e.target.closest('.tcard'); if (b) previewTheme(b.dataset.id); });
+$('tchips').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-g]');
+  if (!b) return;
+  if (b.dataset.g === 'random') {
+    const others = THEME_IDS.filter((id) => id !== picker.id);
+    picker.group = 'All';
+    previewTheme(others[Math.floor(Math.random() * others.length)]);
+    $('tlist').querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    return;
+  }
+  picker.group = b.dataset.g;
+  renderPicker();
+  $('tlist').scrollTop = 0;
+});
+$('hearBtn').addEventListener('click', () => {
+  const s = THEMES[picker.id].sfx;
+  s.chime();
+  setTimeout(() => s.flip7(), 700);
+});
+$('useBtn').addEventListener('click', () => {
+  const changed = picker.id !== T.id;
+  hide('themes');
+  if (!changed) return;
+  applyTheme(picker.id);
   save();
-  T.sfx.hello();
   render();
-  renderThemeGrid($('themeGrid2'));
-}
-for (const id of ['themeGrid', 'themeGrid2']) {
-  $(id).addEventListener('click', (e) => { const b = e.target.closest('.tile'); if (b) chooseTheme(b.dataset.id); });
-}
+  T.sfx.hello();
+  toast(`${T.name} theme on`);
+});
+$('themeOpen').addEventListener('click', openPicker);
 
 /* ======================================================================== */
 /* 3. Moves                                                                  */
@@ -159,7 +233,7 @@ function renderSetup() {
   const n = G.players.length;
   $('startBtn').disabled = n < 2;
   $('startBtn').textContent = n < 2 ? `Add ${2 - n} more player${n === 1 ? '' : 's'}` : `${T.words.deal} · ${n} players`;
-  renderThemeGrid($('themeGrid'));
+  renderThemeCard();
 }
 
 $('addForm').addEventListener('submit', (e) => {
@@ -503,7 +577,7 @@ $('menuBtn').addEventListener('click', () => {
   show('menu');
 });
 document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => hide(b.dataset.close)));
-$('themeBtn').addEventListener('click', () => { hide('menu'); renderThemeGrid($('themeGrid2')); show('themes'); });
+$('themeBtn').addEventListener('click', () => { hide('menu'); openPicker(); });
 $('undoBtn').addEventListener('click', () => {
   hide('menu');
   confirmBox(`Undo round ${G.rounds.length}?`, 'Its scores will be removed.', 'Undo it',
@@ -583,6 +657,9 @@ function render() {
 }
 
 function start() {
+  // The first touch anywhere unlocks audio on phones (see sound.js).
+  addEventListener('pointerdown', unlockAudio, { once: true, capture: true });
+  addEventListener('keydown', unlockAudio, { once: true, capture: true });
   initFx($('fx'));
   load();
   applyTheme(local.skin);

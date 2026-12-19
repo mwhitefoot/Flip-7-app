@@ -1,6 +1,7 @@
 /**
  * fx.js - Celebration effects, styled by the current theme:
- * a full-screen canvas of particles (hearts, stars, gems, hexagons...) and
+ * a full-screen canvas of particles (hearts, stars, gems, snowflakes, eggs,
+ * bats, bubbles, leaves, flames...) and
  * characters or ships flying across the winner screen.
  *
  * Everything is skipped when the phone asks for reduced motion.
@@ -63,6 +64,14 @@ const SHAPES = {
   diamond(s) { g.beginPath(); g.moveTo(0, -s * 0.6); g.lineTo(s * 0.4, 0); g.lineTo(0, s * 0.6); g.lineTo(-s * 0.4, 0); g.closePath(); g.fill(); },
   hex(s) { g.beginPath(); for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3; g.lineTo(Math.cos(a) * s * 0.5, Math.sin(a) * s * 0.5); } g.closePath(); g.fill(); },
   rect(s) { g.fillRect(-s / 2, -s / 4, s, s / 2); },
+  snow(s) { g.strokeStyle = g.fillStyle; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); for (let i = 0; i < 3; i++) { const a = (i * Math.PI) / 3; g.moveTo(Math.cos(a) * s * 0.55, Math.sin(a) * s * 0.55); g.lineTo(-Math.cos(a) * s * 0.55, -Math.sin(a) * s * 0.55); } g.stroke(); },
+  egg(s) { g.beginPath(); g.ellipse(0, 0, s * 0.38, s * 0.5, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-s * 0.36, 0); for (let i = 1; i <= 6; i++) g.lineTo(-s * 0.36 + i * s * 0.12, i % 2 ? -s * 0.1 : 0); g.stroke(); },
+  bat(s) { // wings span about 2.3 x size
+    const k = s / 12, P = [[-6, -6, -14, -2], [-10, 0, -10, 4], [-6, 1, -4, 4], [-2, 0, 0, 2], [2, 0, 4, 4], [6, 1, 10, 4], [10, 0, 14, -2], [6, -6, 0, 0]];
+    g.beginPath(); g.moveTo(0, 0); for (const [cx, cy, x, y] of P) g.quadraticCurveTo(cx * k, cy * k, x * k, y * k); g.fill(); },
+  bubble(s) { g.strokeStyle = g.fillStyle; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, s * 0.45, 0, Math.PI * 2); g.stroke(); g.globalAlpha *= 0.7; g.beginPath(); g.arc(-s * 0.15, -s * 0.15, s * 0.1, 0, Math.PI * 2); g.fill(); },
+  leaf(s) { g.beginPath(); g.ellipse(0, 0, s * 0.55, s * 0.2, 0, 0, Math.PI * 2); g.fill(); },
+  flame(s) { g.beginPath(); g.moveTo(0, -s * 0.6); g.quadraticCurveTo(s * 0.45, -s * 0.05, s * 0.3, s * 0.3); g.quadraticCurveTo(0, s * 0.6, -s * 0.3, s * 0.3); g.quadraticCurveTo(-s * 0.45, -s * 0.05, 0, -s * 0.6); g.fill(); },
 };
 
 function run() { if (!raf) raf = requestAnimationFrame(tick); }

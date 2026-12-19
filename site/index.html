@@ -3,14 +3,14 @@
   Flip 7 scorekeeper - page skeleton.
   Screens: #setup (theme, players, target) and #game (board + history).
   Overlays: #sheet (score a round), #menu, #themes, #confirm, #win.
-  Behaviour: js/app.js. Styles: css/app.css. Themes: js/themes.js. See README.md.
+  Behaviour: js/app.js. Styles: css/app.css. Themes: js/themes/. See README.md.
 -->
-<html lang="en" data-skin="cats">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Flip 7 scorekeeper</title>
-<meta name="description" content="A scorekeeper for the Flip 7 card game with four themes: cats, space, castles and future.">
+<meta name="description" content="A scorekeeper for the Flip 7 card game with 15 themes, from cats and dragons to Christmas and cars.">
 <meta name="theme-color" content="#ffb5ca">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -26,17 +26,17 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="logo"><span class="badge0" id="logo"><img src="/icons/icon-192.png" alt="" width="52" height="52"></span><div><h1>Flip 7</h1><small id="sub">Scorekeeper · first to 200</small></div></div>
+    <div class="logo"><span class="badge0" id="logo"></span><div><h1>Flip 7</h1><small id="sub">Scorekeeper · first to 200</small></div></div>
     <button class="icon" id="muteBtn" aria-label="Sound on"></button>
     <button class="icon" id="menuBtn" aria-label="Game menu"></button>
   </header>
 
   <!-- Setup: theme, who's playing, target -->
   <section id="setup" class="setupWrap hide">
-    <div class="panel worlds">
+    <div class="panel themecard">
       <div class="peek" id="peek"></div>
-      <h3 id="worldLbl">Choose your world</h3>
-      <div class="tgrid" id="themeGrid" role="radiogroup" aria-labelledby="worldLbl"></div>
+      <div class="lbl" id="themeLbl">Theme</div>
+      <button class="curTheme" id="themeOpen" aria-haspopup="dialog" aria-describedby="themeLbl"></button>
     </div>
     <div class="panel">
       <h2>Who's playing?</h2>
@@ -84,10 +84,13 @@
   <button class="danger" id="newBtn">Start a brand new game</button>
 </div></div>
 
-<!-- Theme picker (also shown on the setup screen) -->
-<div class="sheet menu hide" id="themes" role="dialog" aria-modal="true" aria-labelledby="themesTitle"><div class="sbody">
-  <div class="shead"><h2 id="themesTitle">Choose your world</h2><button class="x" data-close="themes" aria-label="Close">×</button></div>
-  <div class="tgrid" id="themeGrid2" role="radiogroup" aria-labelledby="themesTitle"></div>
+<!-- Theme picker: preview on top, group chips, every theme as a card painted in its own colours -->
+<div class="sheet hide" id="themes" role="dialog" aria-modal="true" aria-labelledby="themesTitle"><div class="sbody">
+  <div class="shead"><h2 id="themesTitle">Choose a theme</h2><button class="x" data-close="themes" aria-label="Close without changing">×</button></div>
+  <div class="pv" id="pv" aria-live="polite"></div>
+  <div class="chips" id="tchips" role="tablist" aria-label="Theme groups"></div>
+  <div class="tlist" id="tlist" role="listbox" aria-label="Themes"></div>
+  <div class="sfoot"><button class="soft" id="hearBtn"></button><button class="btn" id="useBtn">Use this theme</button></div>
 </div></div>
 
 <!-- Yes/no box (built in, because the app avoids browser pop-ups) -->
