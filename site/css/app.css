@@ -300,6 +300,12 @@ td.note{text-align:left;padding:18px;position:static}
 .risk-medium .meter i{background:#b77800}
 .risk-high .meter i{background:var(--bustBg)}
 .risk-high .oBig{color:var(--bustInk)}
+.oSteps{margin-top:10px}
+.oSteps p{margin:0 0 6px;font-size:13px;font-weight:800}
+.oSteps div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.oSteps span{display:flex;flex-direction:column;align-items:center;padding:6px 2px;border-radius:10px;background:var(--card);font-size:11px;font-weight:800;text-align:center;line-height:1.15;color:var(--soft)}
+.oSteps b{font:700 19px var(--fd);color:var(--ink)}
+.oSteps .risk-high b{color:var(--bustInk)}
 .oF7{margin:6px 0 0;font-weight:900;color:var(--f7Ink);font-size:14px}
 .oDeck,.oWarn{margin:6px 0 0;font-size:13px;font-weight:700;color:var(--soft)}
 .oWarn{color:var(--bustInk)}

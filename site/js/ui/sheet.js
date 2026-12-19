@@ -7,7 +7,7 @@
  * bust them, action cards, and duplicates thrown away with a Second Chance.
  */
 import * as R from '../rules.js';
-import { countSeen, deckLeft, handOdds, handsOut, pct, riskLevel } from '../odds.js';
+import { countSeen, deckLeft, handOdds, handsOut, keepFlipping, pct, riskLevel } from '../odds.js';
 import { S, dispatch, setDraft, save } from '../store.js';
 import { ICONS } from '../art.js';
 import { buzz } from '../sound.js';
@@ -65,6 +65,16 @@ function currentDeck() {
   return deckLeft(countSeen(handsOut(S.game, d.e, S.prefs.track, d.at)));
 }
 
+/** How the risk builds up if they keep flipping: 1, 2, 3 more cards, and before a Flip 7. */
+function stepsRow(e, deck) {
+  const k = keepFlipping(e, deck);
+  const cell = (p, label) => `<span class="risk-${riskLevel(p)}"><b>${pct(p)}</b>${label}</span>`;
+  return `<div class="oSteps" role="group" aria-label="Chance of busting if they keep flipping">
+    <p>If they keep flipping, chance of busting within:</p>
+    <div>${k.within.map((p, i) => cell(p, i === 0 ? '1 card' : `${i + 1} cards`)).join('')}${cell(k.beforeFlip7, 'before a Flip 7')}</div>
+  </div>`;
+}
+
 /** The odds panel for one player. */
 function oddsPanel(e, name, deck) {
   if (!deck || R.isTyped(e) || e.bust) return '';
@@ -80,6 +90,7 @@ function oddsPanel(e, name, deck) {
     <div class="oTop"><div class="oBig">${pct(o.bust)}</div><div class="oLbl">${label}</div>
       <button class="oInfo" id="oddsInfo" aria-label="How the odds work">?</button></div>
     <div class="meter" aria-hidden="true"><i style="width:${Math.max(2, o.bust * 100)}%"></i></div>
+    ${e.nums.length ? stepsRow(e, deck) : ''}
     ${o.saved && e.nums.length ? `<p class="oF7">${pct(o.dupe)} chance the next card uses up their Second Chance</p>` : ''}
     ${o.flip7 != null ? `<p class="oF7">★ ${pct(o.flip7)} chance the next card makes a Flip 7</p>` : ''}
     ${deck.over.length ? `<p class="oWarn">More ${deck.over.join(', ')} entered than the deck holds, so it must have been reshuffled. <button id="reshuffle">Start counting again</button></p>`
@@ -184,6 +195,7 @@ const curEntry = () => S.draft.e[S.draft.cur];
 /** What the odds helper's "?" explains. */
 export const ODDS_HELP = `<p>The Flip 7 deck has 94 cards: 79 number cards (one 0, one 1, two 2s, three 3s and so on up to twelve 12s), 6 modifiers (+2, +4, +6, +8, +10 and ×2) and 9 action cards (three each of Freeze, Flip Three and Second Chance).</p>
   <p>Every card that has left the deck is taken out: the cards each player kept, the card that bust someone, duplicates thrown away with a Second Chance, and action cards. The bust chance is the number of cards left that match one the player holds, divided by all the cards left. For example, if one 12 is out, 11 of the twelve 12s are left, so a player holding that 12 has an 11 in 93 chance of drawing another.</p>
+  <p>The big number is for the next card only. The risk builds up quickly if they keep flipping, because each safe card they draw adds another number they could duplicate. The row underneath shows the chance of busting within 1, 2 or 3 more cards (a Flip Three forces 3), and before reaching a Flip 7. For example, holding 12, 11 and 10 at the start of a game: 33% on the next card, 58% within two, 76% within three. In those, modifiers and action cards drawn count as safe flips.</p>
   <p>A player holding an unused Second Chance can't bust on their next card, so their bust chance shows 0%, with the chance they'll use it up.</p>
   <p>The real deck is only reshuffled when it runs out, so by default the count includes earlier rounds. Tap <b>Deck reshuffled?</b> when the dealer reshuffles, to start counting again. You can switch this off in Settings to count this round only.</p>
   <p>It's only as good as what's entered: a card nobody enters is counted as still in the deck. Enter the bust card and action cards for the best figures.</p>`;

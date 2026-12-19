@@ -1,5 +1,24 @@
 # Review log
 
+## Version 5.2 (December 2026): the odds show how the risk compounds
+
+**Problem (reported in play).** "Probability will compound with more cards, but it doesn't. We go bust most often at 30%." The single figure was right, but it was only for the next card, so it read as the risk of carrying on. At 30% a card, carrying on for two more cards is about 51%, and three is about 66%.
+
+**Fix**
+- The odds panel keeps the next-card figure and adds a row: the chance of busting within 1, 2 and 3 more cards, and before reaching a Flip 7.
+- `odds.keepFlipping` is exact. It recurses over every order the next cards could come in, drawing without replacement. A new number adds to what can be duplicated, an unused Second Chance absorbs the first duplicate, and a Flip 7 ends the round.
+- Modifiers and action cards count as safe flips. For "before a Flip 7" they're left out, because they only delay the next number card. That keeps the worst case to about 7 ms instead of 300 ms.
+
+**Checks**
+
+| Check | Result |
+|---|---|
+| Exact figures against a 200,000-game simulation for four hands (high cards, mid cards, low cards, with a Second Chance) | All within 0.2 percentage points |
+| New tests: two-card figure worked by hand, Second Chance effect, six-card case | 114 of 114 pass |
+| Screenshots in light and dark; contrast and tap-target check across all themes | No issues |
+
+---
+
 ## Version 5.1 (December 2026): the odds helper counts every card that leaves the deck
 
 **Problem (reported in play).** The odds overstated what was left in the deck, because it ignored cards that leave without scoring: the duplicate that busts someone, duplicates thrown away with a Second Chance, and action cards. It also ignored that a player holding a Second Chance can't bust on their next card.

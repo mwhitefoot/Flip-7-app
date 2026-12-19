@@ -104,6 +104,73 @@ export function handOdds(entry, deck) {
   return { bust: saved ? 0 : dupe, dupe, saved, flip7, next: (n) => deck.nums[n] / total };
 }
 
+/**
+ * The chance of busting if the player keeps flipping: within 1, 2, 3 ...
+ * more cards, and before reaching a Flip 7. Exact (no simulation): it walks
+ * every order the next cards could come in, drawing without replacement.
+ *
+ * Simplifications, all stated in the help text:
+ *   - modifiers and action cards count as safe flips (a Freeze or Flip
+ *     Three drawn changes who flips next, which we can't know);
+ *   - an unused Second Chance held now absorbs the first duplicate (that
+ *     duplicate and the Second Chance are discarded); one drawn later isn't
+ *     counted on.
+ *
+ * @returns {{within:number[], beforeFlip7:number}}
+ *   within[k-1]  chance of busting within k more cards (k = 1 .. cards to a Flip 7)
+ *   beforeFlip7  chance of busting before reaching seven different numbers
+ */
+export function keepFlipping(entry, deck) {
+  const need = 7 - entry.nums.length; // new numbers still needed for a Flip 7
+  if (need <= 0) return { within: [], beforeFlip7: 0 };
+  const left0 = deck.nums;
+  const held0 = new Set(entry.nums);
+  const numLeft = left0.reduce((a, b) => a + b, 0);
+  const saved0 = hasSecondChance(entry);
+
+  /**
+   * Chance of busting within `k` more cards from a deck of `numLeft` number
+   * cards plus `safe0` cards that can't bust anyone.
+   * State: numbers newly drawn (bitmask), safe cards drawn, whether the Second
+   * Chance is still unused, and the duplicate it absorbed (or -1).
+   */
+  function run(safe0, k0) {
+    const memo = new Map();
+    const total0 = numLeft + safe0;
+    function bust(mask, safeDrawn, saved, dupe, k) {
+      if (k === 0) return 0;
+      let fresh = 0;
+      for (let m = mask; m; m &= m - 1) fresh++;
+      if (fresh >= need) return 0; // Flip 7: the round ends, no more flips
+      const key = ((((mask * 16 + safeDrawn) * 2 + (saved ? 1 : 0)) * 14 + (dupe + 1)) * 32) + k;
+      const hit = memo.get(key);
+      if (hit !== undefined) return hit;
+      const total = total0 - fresh - safeDrawn - (dupe >= 0 ? 1 : 0);
+      if (total <= 0) return 0;
+      let p = 0;
+      for (let n = 0; n < left0.length; n++) {
+        const isNew = (mask >> n) & 1;
+        const copies = left0[n] - isNew - (dupe === n ? 1 : 0);
+        if (copies <= 0) continue;
+        const q = copies / total;
+        if (held0.has(n) || isNew) p += q * (saved ? bust(mask, safeDrawn, false, n, k - 1) : 1);
+        else p += q * bust(mask | (1 << n), safeDrawn, saved, dupe, k - 1);
+      }
+      const safe = safe0 - safeDrawn;
+      if (safe > 0) p += (safe / total) * bust(mask, safeDrawn + 1, saved, dupe, k - 1);
+      memo.set(key, p);
+      return p;
+    }
+    return (k) => bust(0, 0, saved0, -1, k);
+  }
+  const withSafe = run(deck.total - numLeft, 3);
+  const within = Array.from({ length: Math.min(need, 3) }, (_, i) => withSafe(i + 1));
+  // Safe cards only delay the next number card, so they can't change whether a
+  // bust comes before a Flip 7: leave them out. need + 1 number cards always settle it.
+  const beforeFlip7 = run(0, need + 1)(need + 1);
+  return { within, beforeFlip7 };
+}
+
 /** A percentage for display: "23%", "<1%" for tiny non-zero chances. */
 export function pct(p) {
   if (p <= 0) return '0%';

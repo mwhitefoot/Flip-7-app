@@ -54,6 +54,7 @@ Optional, and off by default. Turn it on in **Menu → Settings → Odds helper*
 
 While scoring a round, it shows for the selected player:
 - the chance the next card busts them (a big percentage, a meter coloured green, amber or red, and a **?** that explains how it's worked out). If they hold an unused Second Chance it shows 0%, with the chance the next card uses it up
+- how the risk builds up if they keep flipping: the chance of busting within 1, 2 or 3 more cards (a Flip Three forces 3), and before reaching a Flip 7. Holding 12, 11 and 10 at the start of a game, it's 33% on the next card, 58% within two, 76% within three and 94% before a Flip 7
 - the chance the next card gives them a Flip 7, when they hold six number cards
 - how many of each number card are still in the deck, as a small figure under each card; cards the player already holds are marked in red
 
@@ -68,7 +69,7 @@ None of these change the score. Every card entered this round and in earlier rou
 
 **Limits.** It's only as good as what's entered: a card nobody enters is counted as still in the deck.
 
-The engine is `site/js/odds.js`. It's pure and tested in `test/odds.test.js`, including the "one 12 taken leaves 11" example.
+The engine is `site/js/odds.js`. It's pure and tested in `test/odds.test.js`, including the "one 12 taken leaves 11" example. `keepFlipping` is exact: it walks every order the next cards could come in, drawing without replacement, and was checked against a 200,000-game simulation (within 0.2 percentage points). Modifiers and action cards drawn count as safe flips.
 
 ## Settings
 

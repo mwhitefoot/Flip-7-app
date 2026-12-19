@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NUMBER_COPIES, DECK_SIZE, countSeen, deckLeft, handOdds, handsOut, pct, riskLevel } from '../site/js/odds.js';
+import { NUMBER_COPIES, DECK_SIZE, countSeen, deckLeft, handOdds, handsOut, keepFlipping, pct, riskLevel } from '../site/js/odds.js';
 import { blankEntry, applyOp, newGame } from '../site/js/rules.js';
 
 const e = (o) => ({ ...blankEntry(), ...o });
@@ -131,4 +131,39 @@ test('extra card details are cleaned on load', async () => {
   const ok = sanitizeEntry({ nums: [3, 9], bust: true, bustOn: 9, acts: { second: 1 }, dupes: [3, 9] });
   assert.equal(ok.bustOn, 9);
   assert.deepEqual(ok.dupes, [3]);
+});
+
+// ---- Keep flipping: the risk compounds ----
+
+test('the chance of busting compounds over more cards', () => {
+  const hand = e({ nums: [12] });
+  const deck = deckLeft(countSeen([hand])); // 93 cards, eleven 12s
+  const k = keepFlipping(hand, deck);
+  assert.ok(Math.abs(k.within[0] - 11 / 93) < 1e-12);
+  // Two cards worked by hand: bust on the first, or a safe first card then a
+  // duplicate of anything held (a new number n adds its remaining copies).
+  let two = 11 / 93;
+  for (let n = 0; n <= 11; n++) two += (deck.nums[n] / 93) * ((11 + deck.nums[n] - 1) / 92);
+  two += (15 / 93) * (11 / 92); // 6 modifiers + 9 action cards
+  assert.ok(Math.abs(k.within[1] - two) < 1e-12);
+  assert.ok(k.within[0] < k.within[1] && k.within[1] < k.within[2] && k.within[2] < k.beforeFlip7);
+});
+
+test('a Second Chance absorbs the first duplicate when flipping on', () => {
+  const sc = e({ nums: [12, 11], acts: { freeze: 0, flip3: 0, second: 1 } });
+  const k = keepFlipping(sc, deckLeft(countSeen([sc])));
+  assert.equal(k.within[0], 0);
+  assert.ok(k.within[1] > 0);
+  const plain = e({ nums: [12, 11] });
+  assert.ok(k.beforeFlip7 < keepFlipping(plain, deckLeft(countSeen([plain]))).beforeFlip7);
+});
+
+test('six cards: before a Flip 7 is just the next card', () => {
+  const hand = e({ nums: [1, 2, 3, 4, 5, 6] });
+  const deck = deckLeft(countSeen([hand]));
+  const k = keepFlipping(hand, deck);
+  // Safe cards only delay things, so it's the duplicates among the number cards left.
+  const numsLeft = deck.nums.reduce((a, b) => a + b, 0);
+  assert.ok(Math.abs(k.beforeFlip7 - (0 + 1 + 2 + 3 + 4 + 5) / numsLeft) < 1e-12);
+  assert.equal(keepFlipping(e({ nums: [0, 1, 2, 3, 4, 5, 6] }), deck).beforeFlip7, 0);
 });
