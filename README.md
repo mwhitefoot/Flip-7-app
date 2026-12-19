@@ -53,18 +53,20 @@ The setup screen shows the current theme as a card. Tap **Change**, or use **Men
 Optional, and off by default. Turn it on in **Menu → Settings → Odds helper**.
 
 While scoring a round, it shows for the selected player:
-- the chance the next card busts them (a big percentage, a meter coloured green, amber or red, and a **?** that explains how it's worked out)
+- the chance the next card busts them (a big percentage, a meter coloured green, amber or red, and a **?** that explains how it's worked out). If they hold an unused Second Chance it shows 0%, with the chance the next card uses it up
 - the chance the next card gives them a Flip 7, when they hold six number cards
 - how many of each number card are still in the deck, as a small figure under each card; cards the player already holds are marked in red
 
-**How it's counted.** The deck has 94 cards: one 0, and as many copies of each number as its value (one 1 up to twelve 12s), plus six modifier cards and nine action cards. Every card entered this round and in earlier rounds since the last shuffle is taken out. So if one 12 is out, 11 of the twelve 12s are left, and the chance the next card is a 12 is 11 in the cards still in the deck (11 in 93 at the start of a game).
+**How it's counted.** The deck has 94 cards: one 0, and as many copies of each number as its value (one 1 up to twelve 12s), plus six modifier cards and nine action cards. With the helper on, each player's pane also asks for the cards that leave the deck without scoring:
+- **Which card bust them?** After tapping Bust, tap the number they drew twice.
+- **Action cards:** Freeze, Flip Three and Second Chance; tap again for a second or third copy.
+- **Used their Second Chance on a…** the duplicate they threw away.
+
+None of these change the score. Every card entered this round and in earlier rounds since the last shuffle is taken out. So if one 12 is out, 11 of the twelve 12s are left, and the chance the next card is a 12 is 11 in the cards still in the deck (11 in 93 at the start of a game).
 
 **Reshuffles.** Flip 7 only reshuffles when the draw pile runs out. Tap **Deck reshuffled?** on the odds panel when it happens. **Count earlier rounds** can be switched off to count the current round only.
 
-**Limits.** It's an estimate, because the app only knows what was entered:
-- action cards aren't entered, so they are counted as still in the deck
-- the card that busts someone isn't entered
-- Second Chance isn't modelled
+**Limits.** It's only as good as what's entered: a card nobody enters is counted as still in the deck.
 
 The engine is `site/js/odds.js`. It's pure and tested in `test/odds.test.js`, including the "one 12 taken leaves 11" example.
 

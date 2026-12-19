@@ -1,5 +1,26 @@
 # Review log
 
+## Version 5.1 (December 2026): the odds helper counts every card that leaves the deck
+
+**Problem (reported in play).** The odds overstated what was left in the deck, because it ignored cards that leave without scoring: the duplicate that busts someone, duplicates thrown away with a Second Chance, and action cards. It also ignored that a player holding a Second Chance can't bust on their next card.
+
+**Fix**
+- Each hand records three more things, none of which change the score: `bustOn` (the duplicate that bust them), `acts` (Freeze, Flip Three and Second Chance cards in front of them) and `dupes` (numbers thrown away with a Second Chance).
+- These are only asked for when the odds helper is on, so scoring stays as quick as before for everyone else.
+- `countSeen` takes all of them out of the deck, and the reshuffle warning now covers action and modifier cards as well as numbers.
+- A player with an unused Second Chance shows a 0% bust chance, plus the chance the next card uses it up.
+- Saved games load as before: hands without the new fields get empty ones, and `sanitizeEntry` only accepts a bust card or discarded duplicate that matches a number the player holds.
+
+**Checks**
+
+| Check | Result |
+|---|---|
+| `npm test` (5 new odds tests: bust card, Second Chance discard, action cards, Second Chance protection, cleaning) | 111 of 111 pass |
+| Browser walk-through: Matt holds a 12 and busts on a 12, Fed holds a 12, gets a Second Chance and uses it on a 12, and gets a Freeze | 12%, then 9 of the 12s left in 91 cards (10%), then 0% with a 10% chance of using up the Second Chance, then 8 left in 89 cards (9%). Round 2 starts from 88. All match hand-worked figures |
+| Full games in four themes, 12 players on a 360px phone, contrast and tap-target check across all themes | No issues |
+
+---
+
 ## Version 5.0 (December 2026): odds helper, settings, sound fixes, restructure
 
 **What changed**

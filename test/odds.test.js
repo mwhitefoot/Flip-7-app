@@ -60,7 +60,7 @@ test('modifiers and x2 leave the deck; typed scores are ignored', () => {
 
 test('entering more copies than exist flags a reshuffle', () => {
   const d = deckLeft(countSeen([e({ nums: [1] }), e({ nums: [1] })]));
-  assert.deepEqual(d.over, [1]);
+  assert.deepEqual(d.over, ['1s']);
   assert.equal(d.nums[1], 0);
 });
 
@@ -83,4 +83,52 @@ test('percentages and risk levels read well', () => {
   assert.equal(riskLevel(0.1), 'low');
   assert.equal(riskLevel(0.2), 'medium');
   assert.equal(riskLevel(0.5), 'high');
+});
+
+// ---- Cards that leave the deck without scoring ----
+
+test('a bust removes the duplicate that caused it', () => {
+  // Matt held a 12 and drew a second 12: both are out, so 10 of the twelve are left.
+  const d = deckLeft(countSeen([e({ nums: [12, 5], bust: true, bustOn: 12 })]));
+  assert.equal(d.nums[12], 10);
+  assert.equal(d.total, 94 - 3);
+});
+
+test('a Second Chance and the duplicate it threw away are both removed', () => {
+  const d = deckLeft(countSeen([e({ nums: [7], acts: { freeze: 0, flip3: 0, second: 1 }, dupes: [7] })]));
+  assert.equal(d.nums[7], 5);
+  assert.equal(d.actions, 8);
+  assert.equal(d.total, 94 - 3);
+});
+
+test('action cards are removed, and too many flags a reshuffle', () => {
+  const d = deckLeft(countSeen([e({ acts: { freeze: 2, flip3: 1, second: 0 } })]));
+  assert.equal(d.actions, 6);
+  assert.equal(d.total, 91);
+  const over = deckLeft(countSeen([e({ acts: { freeze: 3, flip3: 0, second: 0 } }), e({ acts: { freeze: 1, flip3: 0, second: 0 } })]));
+  assert.deepEqual(over.over, ['Freeze cards']);
+});
+
+test('an unused Second Chance means the next card cannot bust them', () => {
+  const hand = e({ nums: [12], acts: { freeze: 0, flip3: 0, second: 1 } });
+  const o = handOdds(hand, deckLeft(countSeen([hand])));
+  assert.equal(o.saved, true);
+  assert.equal(o.bust, 0);
+  assert.equal(o.dupe, 11 / 92); // one 12 and the Second Chance are out
+  // Once used, they're exposed again.
+  const used = e({ nums: [12], acts: { freeze: 0, flip3: 0, second: 1 }, dupes: [12] });
+  const u = handOdds(used, deckLeft(countSeen([used])));
+  assert.equal(u.saved, false);
+  assert.equal(u.bust, 10 / 91);
+});
+
+test('extra card details are cleaned on load', async () => {
+  const { sanitizeEntry } = await import('../site/js/rules.js');
+  const s = sanitizeEntry({ nums: [3, 9], bust: true, bustOn: 4, acts: { freeze: 9, flip3: -1, second: 'x' }, dupes: [3] });
+  assert.equal(s.bustOn, null, 'a bust card must match a held number');
+  assert.deepEqual(s.acts, { freeze: 3, flip3: 0, second: 0 });
+  assert.deepEqual(s.dupes, [], 'no duplicates without a Second Chance');
+  const ok = sanitizeEntry({ nums: [3, 9], bust: true, bustOn: 9, acts: { second: 1 }, dupes: [3, 9] });
+  assert.equal(ok.bustOn, 9);
+  assert.deepEqual(ok.dupes, [3]);
 });

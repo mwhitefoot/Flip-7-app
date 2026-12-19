@@ -35,7 +35,7 @@ test('typed score overrides cards and is clamped', () => {
 
 test('sanitizeEntry drops bad cards, duplicates and junk', () => {
   const s = R.sanitizeEntry({ nums: [3, 3, 13, -1, 2.5, '4', 4], mods: [3, 4, 4, 10], x2: 'yes', bust: 1, manual: '12abc', extra: '<script>' });
-  assert.deepEqual(s, { nums: [3, 4], mods: [4, 10], x2: false, bust: false, manual: '' });
+  assert.deepEqual(s, { ...R.blankEntry(), nums: [3, 4], mods: [4, 10] });
   assert.equal(R.sanitizeEntry({ nums: [0, 1, 2, 3, 4, 5, 6, 7, 8] }).nums.length, 7);
 });
 
