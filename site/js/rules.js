@@ -2,10 +2,8 @@
  * rules.js - Flip 7 scoring rules, validation and the game-state reducer.
  *
  * This module is the single source of truth for the game. It is pure (no DOM,
- * no I/O) and is imported by BOTH:
- *   - the browser (site/js/app.js) for local games and live scoring previews
- *   - the server  (server/rooms.js) to validate and apply moves in shared rooms
- * so a phone and the server can never disagree about a score.
+ * no I/O), so the app (site/js/app.js) and the tests (test/rules.test.js) use
+ * exactly the same code.
  *
  * Game state shape (plain JSON, safe to store and send):
  *   {
@@ -155,9 +153,9 @@ export function sanitizeGame(raw) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Reducer: every change to a game is an "op". Local games apply ops  */
-/* here directly; shared rooms send the op to the server, which runs  */
-/* this same function and broadcasts the result.                      */
+/* Reducer: every change to a game is an "op" applied here. Keeping   */
+/* all changes in one pure function makes them easy to test and means */
+/* bad input can never corrupt a saved game.                          */
 /* ------------------------------------------------------------------ */
 
 /**
@@ -171,8 +169,8 @@ export function sanitizeGame(raw) {
  *   { t: 'rematch' }                   clear scores, keep players
  *   { t: 'lobby' }                     back to the setup screen
  *
- * `at` makes bank/undo idempotent: if two phones bank the same round at once,
- * the second is rejected as 'stale' instead of creating a duplicate round.
+ * `at` makes bank/undo idempotent: a double tap, or a stale round sheet left
+ * open, is rejected as 'stale' instead of creating a duplicate round.
  *
  * @returns {{ok: true, game}} or {{ok: false, error: 'invalid'|'stale', message}}
  */
@@ -193,7 +191,7 @@ export function applyOp(game, op) {
     case 'bank': {
       if (!g.started) return bad('Game has not started');
       if (g.done) return stale('This game is already over');
-      if (op.at !== g.rounds.length) return stale(`Round ${op.at + 1} was already scored on another phone`);
+      if (op.at !== g.rounds.length) return stale(`Round ${op.at + 1} was already scored`);
       if (g.rounds.length >= LIMITS.rounds) return bad('Too many rounds');
       const entries = entriesFor(op.entries);
       if (!entries) return bad('Scores do not match the players');
@@ -209,7 +207,7 @@ export function applyOp(game, op) {
     }
     case 'undo': {
       if (!g.rounds.length) return stale('Nothing to undo');
-      if (op.at !== g.rounds.length) return stale('Scores changed on another phone, nothing was undone');
+      if (op.at !== g.rounds.length) return stale('Scores changed, so nothing was undone');
       g.rounds.pop();
       break;
     }

@@ -1,12 +1,25 @@
 # Flip 7 scorekeeper
 
-A cat-themed scorekeeper for the Flip 7 card game. Add players, score each round by tapping the cards each player kept, race to 200, and celebrate the winner with flying cats, rainbows and a chorus of meows.
+A scorekeeper for the Flip 7 card game, with four themes to choose from: Cats, Space, Castles and Future. Add players, score each round by tapping the cards each player kept, race to 200, and celebrate the winner.
 
-One phone can keep score for the whole table, or several phones can share one live game using a 5-character game code. Separate tables can each run their own game at the same time.
+One phone keeps score for the whole table. Everything runs on the phone, and the game is saved on it automatically.
 
-Live at `https://flip-7-app.fly.dev` (or whatever name the Fly app was given).
+Live at `https://flip-7-app.fly.dev`.
 
 ---
+
+## Themes
+
+Each theme changes the whole app: colours, fonts, background, the players' characters, the wording, the confetti, the winner party and every sound.
+
+| Theme | Characters | Look | Sounds | Winner party |
+|---|---|---|---|---|
+| Cats | Cats | Pink sky with cat faces and stars (follows light/dark mode) | Pops, chimes, synthesised meows | Rainbows, tumbling cats, hearts and stars, a chorus of meows |
+| Space | Aliens | Indigo night, planets and comets | Bloops, lasers, theremin, power-down | A ringed planet rises, rockets fly past, a lift-off whoosh |
+| Castles | Knights | Parchment and royal red by day, wine and gold by night | Lute plucks, bells, trumpet fanfare, a sad trombone for a bust | A castle with banners, flying crowns, fanfare, bells and cheering |
+| Future | Robots | Graphite with neon cyan, magenta and lime | Digital blips, glitches, synth arpeggios, robot chirps | A synthwave sun and neon grid, flying saucers, a synth sequence |
+
+Pick a theme on the setup screen, or at any time from **Menu → Change theme**.
 
 ## Code map
 
@@ -14,62 +27,42 @@ Live at `https://flip-7-app.fly.dev` (or whatever name the Fly app was given).
 site/                      Everything the phone downloads (served as static files)
   index.html               Page skeleton: setup, board, round sheet, menus, winner overlay
   manifest.webmanifest     "Add to Home Screen" settings (name, icon, full-screen)
-  css/app.css              All styles, in 10 numbered sections
-  js/rules.js              Flip 7 rules, validation and the game reducer (shared with the server)
-  js/app.js                UI controller: screens, scoring sheet, rooms, menus
-  js/sync.js               Shared-game client: create/join rooms, live updates, recovery
-  js/art.js                Inline SVG artwork: cats, stars, rainbows, background pattern
-  js/sound.js              Synthesised sounds and meows (Web Audio, no audio files)
-  js/fx.js                 Confetti, hearts, stars and flying cats
-  fonts/                   Self-hosted Fredoka and Nunito (no third-party requests)
+  css/app.css              All styles; section 1 holds the colour and font tokens for each theme
+  js/rules.js              Flip 7 rules, validation and the game reducer (pure, fully tested)
+  js/themes.js             The four themes: characters, artwork, wording, particles and sounds
+  js/app.js                UI controller: screens, scoring sheet, theme picker, menus
+  js/sound.js              Synthesised sound building blocks (Web Audio, no audio files)
+  js/fx.js                 Confetti and flying characters, styled by the theme
+  js/art.js                Small shared line icons
+  fonts/                   Self-hosted Fredoka, Nunito, Cinzel and Orbitron (SIL OFL, see LICENSE.txt)
   icons/                   App icon: icon.svg is the source, PNGs are rendered from it
 server/
-  server.js                Zero-dependency Node server: static files, API, security headers
-  rooms.js                 In-memory store of shared games
-  limiter.js               Per-IP rate limiter
+  server.js                Zero-dependency Node static server with security headers
 test/
-  rules.test.js            Scoring, validation and reducer tests
-  server.test.js           API, security and live-update tests against a real server
+  rules.test.js            Scoring, validation and reducer
+  themes.test.js           Every theme supplies every piece; all artwork is well-formed
+  server.test.js           Static serving, security headers, no path traversal
 docs/
   SECURITY.md              Threat model and controls
-  REVIEW.md                Technical review: decisions, risks, what's next
+  REVIEW.md                The 10-round review: what was checked, found and fixed
 Dockerfile, fly.toml       Deployment to Fly.io
 ```
 
 ## How it works
 
-**One rule book.** `site/js/rules.js` holds the scoring rules and a reducer, `applyOp(game, op)`, which is the only way a game changes. The phone uses it for local games, and the server imports the same file to referee shared games, so the two can never disagree.
+**One rule book.** `site/js/rules.js` holds the scoring rules and a reducer, `applyOp(game, op)`, which is the only way a game changes: `setup`, `bank`, `edit`, `undo`, `rematch` or `lobby`. Every game read from storage is rebuilt by `sanitizeGame`, so bad data can't break the app.
 
-**Scoring (official rules).** The number cards (0 to 12) are added up and doubled if the player holds ×2. Modifiers (+2 to +10) are then added without doubling. Seven different number cards is a Flip 7, worth a 15-point bonus that isn't doubled. A bust scores 0. At the end of a round, if someone has reached the target, the highest score wins; if the top scores are tied, play continues.
+**Scoring** follows the publisher's FAQ:
+1. Add up the number cards (0 to 12).
+2. Double that if the player holds ×2.
+3. Add the + cards (+2 to +10). These are never doubled.
+4. Add 15 for a Flip 7 (seven different number cards).
 
-**Moves.** Every change is an op: `setup`, `bank`, `edit`, `undo`, `rematch` or `lobby`. `bank` and `undo` carry the round number they expect. If two phones bank the same round at once, the second is refused as "stale" rather than creating a duplicate round.
+A bust scores 0. When someone has reached the target at the end of a round, the highest score wins. If the top scores are tied, play another round.
 
-**Shared games ("rooms").**
+**Adding a theme.** Add an object to `THEMES` in `themes.js` with the fields listed at the top of that file, and add a `:root[data-skin="<id>"]` token block in `app.css`. `test/themes.test.js` fails until every piece is there.
 
-```
-phone A --POST /api/rooms/:code/ops--> server --applyOp--> new game
-   ^                                     |
-   +------ Server-Sent Events <----------+----> phone B, phone C ...
-```
-
-- Rooms live in the server's memory. Fly stops the machine when nobody is using it, which wipes them.
-- Each phone keeps its own copy. On reconnecting, the first phone re-seeds the room (`POST /api/rooms/:code/seed`), so games survive restarts.
-- If Fly runs two machines, a machine that doesn't have a room asks the other over Fly's private network and replays the request to it (the `fly-replay` header).
-
-**Saving on the phone.** The game, sound setting, any half-scored round and the room code are kept in `localStorage` under `flip7.v3`. Games saved by the earlier single-file version are migrated automatically.
-
-## API
-
-| Method and path | Body | Returns |
-|---|---|---|
-| `GET /healthz` | | `{ ok, rooms }` |
-| `POST /api/rooms` | `{ game }` (dealt) | `201 { code, game, version, viewers }` |
-| `GET /api/rooms/:code` | | `200 { code, game, version, viewers }` or `404` |
-| `POST /api/rooms/:code/ops` | `{ op }` | `200 { game, version }`, `409` stale, `400` invalid, `404` |
-| `POST /api/rooms/:code/seed` | `{ game }` | `201` created, `409` exists |
-| `GET /api/rooms/:code/events` | | SSE stream: `game` (full state), `viewers` (count) |
-
-Codes are 5 characters from `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, which leaves out look-alikes such as 0/O and 1/I/L.
+**Saving on the phone.** The game, the theme, the sound setting and any half-scored round are kept in `localStorage` under `flip7.v4`. Games from earlier versions are migrated automatically.
 
 ## Running locally
 
@@ -77,12 +70,12 @@ Needs Node 22 or later. There are no npm packages to install.
 
 ```
 npm start          # http://localhost:8080
-npm test           # 28 tests: rules, API, security, live updates
+npm test           # rules, themes and server tests
 ```
 
 ## Deploying
 
-The Fly app deploys from this GitHub repo through the Fly dashboard. Pushing to `main` redeploys it.
+The Fly app deploys from this GitHub repo. Pushing to `main` redeploys it.
 
 - `fly.toml` uses the London region (`lhr`) and port 8080, with a `/healthz` check. It sleeps when idle and wakes on the next visit.
 - The image is `node:22-alpine` and runs as the unprivileged `node` user.

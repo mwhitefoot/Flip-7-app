@@ -1,64 +1,85 @@
-# Technical review (December 2026)
+# Review log, version 3.0 (December 2026)
 
-A CTO-style review of the Flip 7 scorekeeper, version 2.0.
+Version 3.0 adds four themes, a new app icon and removes online play. Before release it went through ten review rounds from four viewpoints: CTO, user, player and reviewer. Each round used real checks (automated tests, browser runs and measurements), not opinion alone. Findings were fixed before the next round.
 
 ## Summary
 
-The app has moved from a single HTML file to a small, well-structured web app with shared multi-phone games. The design is deliberately boring where it should be: no frameworks, no database, no npm dependencies, one shared rule book. It's cheap to run, since it sleeps when idle, and hard to break.
+| # | Viewpoint | What was checked | Found | Result |
+|---|---|---|---|---|
+| 1 | Reviewer | Screenshots of all 4 themes × light/dark × 5 screens (setup, board, round sheet, review, winner) | 5 issues | Fixed |
+| 2 | Player | Every theme sound (28 in all) played in a real browser | None | Pass |
+| 3 | User | First run, picking a theme, adding players, switching theme mid-game, reload | 2 issues | Fixed |
+| 4 | CTO | Code read: dead code, comments, security policy, versioning | 4 issues | Fixed |
+| 5 | Player | Scoring and tie rules against the publisher's FAQ | None | Pass |
+| 6 | Reviewer | Accessibility: measured text contrast (WCAG AA) and tap-target size on every screen, every theme | 30+ contrast failures, 1 small target | Fixed: 0 remaining |
+| 7 | Player | A full game in each theme: Flip 7 with ×2 and +10, bust, typed score, reload mid-round, undo, fixing a round, the win, Escape, rematch; 12 players on a 360px phone | 2 issues | Fixed |
+| 8 | CTO | Page weight, requests, load time, reduced motion, memory clean-up after parties | None | Pass |
+| 9 | Reviewer | Final visual pass of every theme after the fixes | 2 issues | Fixed |
+| 10 | CTO | Sign-off: full test suite, docs, deploy | None | Pass |
 
-**Verdict:** fit for purpose for a party game. There are no blocking issues. The main residual risk is running more than one Fly machine, which is mitigated in code (see Risk 1).
+## Findings and fixes
 
-## Architecture decisions
+**Round 1 (reviewer, visual)**
+- **Castles:** "Let the games begin · 4 players" wrapped onto two lines in Cinzel. Changed to "Begin the quest".
+- **Win card pushed off the top in Space.** Focusing the Rematch button scrolled the overlay. Focus no longer scrolls.
+- **Castles dark:** the red Bust text was hard to read on dark wine. It now has a lighter red in dark mode.
+- **Dark themes:** some number cards (7, 8, 12) were dark text on a dark card. Card digits are now lightened automatically in dark mode.
+- **Theme picker below the fold** on setup, so easy to miss. It's now the first card, with the theme's character peeking over it.
 
-| Decision | Why | Trade-off |
-|---|---|---|
-| Vanilla JS modules, no framework or build step | Nothing to compile or update, and anyone can read and edit it | Some manual DOM rendering |
-| One reducer (`rules.applyOp`) shared by the phone and server | A score can never differ between devices; the server is the referee | The rules file must stay free of browser- or Node-specific code |
-| Server-Sent Events, not WebSockets | Built into browsers and Node, so no dependency; reconnects automatically; works through Fly's proxy | One-way, so moves go over plain POSTs (fine at this scale) |
-| In-memory rooms, phones re-seed after a restart | No database to run or pay for; survives Fly's sleep/wake | A game is lost only if every phone loses its copy at once |
-| Optimistic concurrency by round number | Prevents duplicate rounds when two phones bank at once, without locks | The second phone has to look at the board and re-score if needed |
-| Zero npm dependencies | No supply-chain risk; `npm install` isn't even needed | Small amounts of hand-written code (rate limiter, static server) |
+**Round 3 (user, first run)**
+- **Theme blurbs wrapped onto three lines.** Shortened to two or three words each.
+- **Theme tiles were taller than they needed to be.** Tightened.
 
-## Bugs found and fixed in this review
+**Round 4 (CTO, code read)**
+- **Online-play remnants:** the server API, client sync and share screens, plus comments that still mentioned them. Removed. The server is now static-only.
+- **An unused wording key** (`words.round`). Removed.
+- **The CSP still allowed network calls.** Now `connect-src 'none'`.
+- **Version and descriptions out of date.** Bumped to 3.0.0 and updated.
 
-1. **A tap was lost after typing a score.** Tapping another player's chip straight after typing in the score box did nothing, because the sheet redrew itself when the box lost focus and removed the button mid-tap. The sheet now updates in place while typing. Caught by the two-phone browser test.
-2. **The round-history rows weren't keyboard accessible.** They now have `tabindex` and respond to Enter and Space.
-3. **Drafts could fall out of step with the player list**, for example after a player change on another phone. A draft is now dropped and the sheet closed whenever the game moves on under it.
-4. **The typed-score box accepted any characters.** Input is now digits only, up to 3 characters, and clamped to 999 by the rules.
-5. **The win screen replayed its full party on every reload.** It now only celebrates loudly when the win actually happens.
-6. **The fonts came from Google**, which leaked players' IP addresses to a third party and depended on an external site. They're now self-hosted.
-7. **On reload, old drafts with a mismatched player count were trusted.** Drafts are now validated on load.
+**Round 5 (player, rules).** The publisher's FAQ confirms the scoring order:
+1. Number cards.
+2. ×2, which doubles the number cards only.
+3. The + cards.
+4. The +15 bonus.
 
-## Testing
+It also confirms that players tied over 200 keep playing until there's one winner. Both already matched the code, so nothing changed.
 
-- **28 automated tests** (`npm test`) covering:
-  - scoring edge cases (×2 with Flip 7, typed scores, busts)
-  - validation of hostile input (script in names, CSS injection through colours, oversized bodies, path traversal)
-  - concurrency (duplicate banks, stale undos)
-  - live updates over SSE
-  - rate limits
-- **End-to-end browser test with two separate phone sessions:**
-  - create a game and join it by code and by link
-  - score on one phone and see it on the other
-  - two phones banking at once
-  - edit a past round from the other phone
-  - the win showing on both phones
-  - server restart mid-game with automatic recovery
-  - reload, then leave the game
+**Round 6 (reviewer, accessibility).** Measured contrast on every visible text element:
+- **Problems found:**
+  - player names in orange and amber
+  - white text on light green or pink badges
+  - the pale pink selected target
+  - pale history scores
+  - the 2 and 3 card colours
+  - the grey detail text in Cats
+- **Fixes:**
+  - status colours designed for 5:1 contrast or better
+  - history headers in ink with a colour underline
+  - the selected target shown with an underline instead of pink text
+  - darker card hues
+  - a darker grey
+- **Small target:** "Clear" was a 36×20 tap target; it's now 44×44.
+- **Player name on the scoring banner:** chosen as dark or light text based on the player's colour.
 
-  The run produced no console or page errors, with the strict CSP enforced.
+Result: 0 failures in all six theme/mode combinations.
 
-## Risks and recommendations
+**Round 7 (player, full games)**
+- **12 players on a 360px phone:** the header subtitle wrapped onto two lines. It now truncates on one line.
+- **A round where nobody scored** showed a "+0" badge on every player. Badges now only appear for points or a bust.
 
-1. **More than one Fly machine (medium).** Fly may create two machines for a new app. Rooms are per machine, so the server looks up the other machine over Fly's private network and replays the request there. This works, but one machine is simpler. *Recommendation:* in the Fly dashboard, check that the app has a single machine, and destroy the extra one if there are two. The app is tiny and doesn't need two.
-2. **No automated CI (low).** Tests run locally. *Recommendation:* add a GitHub Action that runs `npm test` on every push, so a broken change can't deploy.
-3. **Room codes are the only access control (accepted).** That's right for a party game. If the app were ever used for anything with stakes, add a host-only "lock scoring" switch.
-4. **The artifact version has diverged (low).** The original single-file version on claude.ai doesn't have shared games. Treat this repo as the source of truth.
-5. **Observability (low).** Errors are logged to stdout, which `fly logs` shows. There are no metrics. That's fine at this scale.
+**Round 8 (CTO, performance).** The whole app is about 135 KB over 16 requests, with the DOM ready in under 50 ms locally. With reduced motion on, no flyers or particles run. Four back-to-back parties created 35 flyers, and all were removed afterwards, so nothing leaks.
 
-## Possible next steps
+**Round 9 (reviewer, final visual)**
+- **Win card shifted off-centre.** This was a real bug: tapping a button on the win screen let the browser scroll the overlay, because the flying characters sit outside the screen. The overlay now uses `overflow: clip`.
+- **Castles:** the selected-theme tick covered the tile's name. It's moved to the corner over the character.
 
-- A QR code on the share screen, so phones at the same table can join by camera.
-- Offline support with a service worker, so the app opens without signal. Local games already work offline once loaded.
-- A "who's scoring" indicator, so two phones don't start the same round.
-- Player stats across games (Flip 7 count, bust rate) for a running family league.
+**Round 10 (CTO, sign-off).**
+- 37 automated tests pass: rules, the theme contract and the server.
+- The docs are updated and the build is deployed.
+
+## Known limits
+
+- **Sound quality is untested by ear.** Every sound is checked to play without errors, but loudness and taste haven't been judged by listening. Each theme's sounds are tuned in `themes.js` (the `sfx` block) if anything is too loud or grating.
+- **iPhone silent switch:** on iPhone, the ring/silent switch mutes the app's sounds.
+- **One of each + card:** the score sheet allows one of each + card and one ×2, as in the standard deck. House variants can use "Rather type the score?".
+- **Old claude.ai version:** the earlier single-file version on claude.ai is out of date. The Fly app is the one to use.

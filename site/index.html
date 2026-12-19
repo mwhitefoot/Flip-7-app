@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <!--
   Flip 7 scorekeeper - page skeleton.
-  Screens: #setup (players), #game (board + history), and overlays:
-  #sheet (score a round), #menu, #share (play on more phones), #confirm, #win.
-  All behaviour lives in js/app.js; styles in css/app.css. See README.md.
+  Screens: #setup (theme, players, target) and #game (board + history).
+  Overlays: #sheet (score a round), #menu, #themes, #confirm, #win.
+  Behaviour: js/app.js. Styles: css/app.css. Themes: js/themes.js. See README.md.
 -->
-<html lang="en">
+<html lang="en" data-skin="cats">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Flip 7 scorekeeper</title>
-<meta name="description" content="A cat-themed scorekeeper for the Flip 7 card game. Score rounds, race to 200, and share one game across phones.">
+<meta name="description" content="A scorekeeper for the Flip 7 card game with four themes: cats, space, castles and future.">
 <meta name="theme-color" content="#ffb5ca">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -26,14 +26,18 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="logo"><img src="/icons/icon-192.png" alt="" width="52" height="52"><div><h1>Flip 7</h1><small id="sub">Scorekeeper · first to 200</small></div></div>
+    <div class="logo"><span class="badge0" id="logo"><img src="/icons/icon-192.png" alt="" width="52" height="52"></span><div><h1>Flip 7</h1><small id="sub">Scorekeeper · first to 200</small></div></div>
     <button class="icon" id="muteBtn" aria-label="Sound on"></button>
-    <button class="icon" id="menuBtn" aria-label="Game menu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/></svg></button>
+    <button class="icon" id="menuBtn" aria-label="Game menu"></button>
   </header>
 
-  <!-- Setup: who's playing -->
+  <!-- Setup: theme, who's playing, target -->
   <section id="setup" class="setupWrap hide">
-    <div class="peek" id="peek"></div>
+    <div class="panel worlds">
+      <div class="peek" id="peek"></div>
+      <h3 id="worldLbl">Choose your world</h3>
+      <div class="tgrid" id="themeGrid" role="radiogroup" aria-labelledby="worldLbl"></div>
+    </div>
     <div class="panel">
       <h2>Who's playing?</h2>
       <p class="lead">Add everyone at the table, pick a target, then deal.</p>
@@ -42,22 +46,14 @@
         <button class="btn" type="submit">Add</button>
       </form>
       <div class="plist" id="plist"></div>
-      <div class="lbl">Play to</div>
-      <div class="seg" id="targetRow" role="group" aria-label="Winning score"></div>
+      <div class="lbl" id="targetLbl">Play to</div>
+      <div class="seg" id="targetRow" role="radiogroup" aria-labelledby="targetLbl"></div>
       <button class="btn go" id="startBtn">Deal me in</button>
-    </div>
-    <div class="panel join">
-      <h3>Joining a game on another phone?</h3>
-      <form class="addrow" id="joinForm">
-        <input id="codeIn" placeholder="Game code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Game code">
-        <button class="btn sun" type="submit">Join</button>
-      </form>
     </div>
   </section>
 
   <!-- Game: leaderboard and history -->
   <section id="game" class="hide">
-    <button class="roomPill hide" id="roomPill"></button>
     <div class="roundtag"><h2 id="roundTitle">Round 1</h2><span class="meta" id="toWin"></span></div>
     <div class="board" id="board"></div>
     <div class="hist">
@@ -81,20 +77,20 @@
 <!-- Menu -->
 <div class="sheet menu hide" id="menu" role="dialog" aria-modal="true" aria-label="Game menu"><div class="sbody">
   <div class="shead"><h2>Game menu</h2><button class="x" data-close="menu" aria-label="Close">×</button></div>
-  <button class="btn sun" id="shareBtn">Play on more phones</button>
+  <button class="btn sun" id="themeBtn">Change theme</button>
   <button class="soft" id="undoBtn">Undo last round</button>
   <button class="soft" id="rematchBtn">Rematch with the same players</button>
   <button class="soft" id="playersBtn">Change players or target</button>
   <button class="danger" id="newBtn">Start a brand new game</button>
 </div></div>
 
-<!-- Share / room status -->
-<div class="sheet menu hide" id="share" role="dialog" aria-modal="true" aria-labelledby="shareTitle"><div class="sbody">
-  <div class="shead"><h2 id="shareTitle">Play on more phones</h2><button class="x" data-close="share" aria-label="Close">×</button></div>
-  <div id="shareBody"></div>
+<!-- Theme picker (also shown on the setup screen) -->
+<div class="sheet menu hide" id="themes" role="dialog" aria-modal="true" aria-labelledby="themesTitle"><div class="sbody">
+  <div class="shead"><h2 id="themesTitle">Choose your world</h2><button class="x" data-close="themes" aria-label="Close">×</button></div>
+  <div class="tgrid" id="themeGrid2" role="radiogroup" aria-labelledby="themesTitle"></div>
 </div></div>
 
-<!-- Generic yes/no (built in, because the app avoids browser pop-ups) -->
+<!-- Yes/no box (built in, because the app avoids browser pop-ups) -->
 <div class="sheet menu hide" id="confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle"><div class="sbody">
   <div class="shead"><h2 id="confirmTitle"></h2></div>
   <p class="lead" id="confirmText"></p>

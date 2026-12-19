@@ -1,7 +1,7 @@
 {
   "name": "Flip 7 scorekeeper",
   "short_name": "Flip 7",
-  "description": "Cat-themed scorekeeper for the Flip 7 card game",
+  "description": "Scorekeeper for the Flip 7 card game with four themes",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
