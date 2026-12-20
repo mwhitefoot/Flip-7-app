@@ -11,7 +11,7 @@ Everything lives in the browser's `localStorage` on that phone, under one key, `
 | Player names (up to 18 characters each) and the order they deal | To show the scoreboard |
 | Each round's cards or typed score, and (with the odds helper) Second Chances and the card that bust a player | To add up scores, undo, edit a past round, and count the deck |
 | Target score, game finished or not, and where the deck was last shuffled | To run the game and the odds helper |
-| Settings: sound on or off, theme, odds helper on or off, count earlier rounds | To remember choices |
+| Settings: sound on or off, theme, character animations on or off, odds helper on or off, count earlier rounds | To remember choices |
 | A round you were halfway through scoring | So it isn't lost if the phone locks |
 
 Nothing else is stored. Names can be nicknames; the app doesn't need real names.

@@ -10,6 +10,7 @@ import { THEMES, THEME_IDS, GROUPS, themeOf, tokenStyle, paletteOf } from '../th
 import { ICONS } from '../art.js';
 import { setPref } from '../store.js';
 import { $, show, hide, toast } from './dom.js';
+import { ch, play } from './anim.js';
 
 /** The current theme (a live binding: always read it as T). */
 export let T = THEMES.cats;
@@ -27,7 +28,7 @@ export function applyTheme(id) {
   root.toggleAttribute('data-wide', !!T.font.wide);
   root.toggleAttribute('data-glow', !!T.font.glow);
   document.querySelector('meta[name="theme-color"]').content = paletteOf(T, darkQuery.matches).p.bg;
-  $('logo').innerHTML = T.avatar(T.mascotColor, 'happy');
+  $('logo').innerHTML = ch(T, T.mascotColor, 'happy', 'logo');
 }
 // Follow the phone's light/dark setting live.
 darkQuery.addEventListener('change', () => { applyTheme(T.id); onChange(); });
@@ -55,12 +56,13 @@ function renderPicker(scroll = false) {
   const dark = darkQuery.matches;
   const pv = $('pv');
   pv.setAttribute('style', `${tokenStyle(c, dark)};--pvpat:${c.pattern()}`);
-  pv.innerHTML = `<div><div class="hero">${c.avatar(c.mascotColor, 'happy')}</div>
-      <div class="moods">${['wide', 'sad'].map((m) => c.avatar(c.mascotColor, m)).join('')}</div></div>
+  pv.innerHTML = `<div><div class="hero">${ch(c, c.mascotColor, 'happy', 'pv')}</div>
+      <div class="moods">${['laugh', 'wide', 'sad', 'angry'].map((m) => c.avatar(c.mascotColor, m)).join('')}</div></div>
     <div><h3>${c.name}</h3><span class="grp">${c.group}</span><p>${c.blurb}</p><p class="hearL">♪ ${c.hear}</p></div>
     <div class="sample">${c.avatar('#4d8cf5', 'wide')}<em><b>${c.words.leader}</b></em><span class="fake" aria-hidden="true">${c.words.deal}</span></div>`;
   $('tchips').innerHTML = ['All', ...GROUPS].map((g) => `<button role="tab" aria-selected="${g === picker.group}" data-g="${g}">${g}</button>`).join('')
     + '<button data-g="random" aria-label="Surprise me: preview a random theme">Surprise me</button>';
+  if (!scroll) play(pv.querySelector('svg.ch'), 'laugh', { delay: 150 });
   const groups = picker.group === 'All' ? GROUPS : [picker.group];
   $('tlist').innerHTML = groups.map((g) => {
     const ids = THEME_IDS.filter((id) => THEMES[id].group === g);

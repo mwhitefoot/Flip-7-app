@@ -21,12 +21,14 @@ export default defineTheme({
     const eyesBy = {
       wide: ['..............', '..............', '..............', '...ww....ww...', '...wk....wk...', '...kk....kk...'],
       happy: ['..............', '..............', '..............', '..............', '..k..k..k..k..', '...kk....kk...'],
-      sad: ['..............', '..............', '..k......k....', '...k....k.....', '...kk....kk...', '...kk....kk...'],
+      sad: ['..............', '..............', '....k....k....', '...k......k...', '...kk....kk...', '...kk....kk...'],
+      angry: ['..............', '..............', '..k........k..', '...k......k...', '....k....k....', '...kk....kk...'],
+      laugh: ['..............', '..............', '..............', '..k........k..', '...k......k...', '..k........k..'],
     };
-    const mouthBy = { wide: ['......kk......'], happy: ['....k....k....', '.....kkkk.....'], sad: ['.....kkkk.....', '....k....k....'] };
+    const mouthBy = { wide: ['......kk......'], happy: ['....k....k....', '.....kkkk.....'], laugh: ['....kkkkkk....', '....kkppkk....', '.....kkkk.....'], sad: ['.....kkkk.....', '....k....k....'], angry: ['....kkkkkk....'] };
     const m = mouthBy[mood] || mouthBy.wide;
     const e = eyesBy[mood] || eyesBy.wide;
-    return svg(`<g shape-rendering="crispEdges">${pix(body, { b: c, d }, 4, 6)}${pix(e, { w: '#fff', k: '#1a1030' }, 4, 10)}${pix(m, { k: '#1a1030' }, 4, 38)}${pix(['pp....pp'], { p: '#ff7fa8' }, 12, 34)}${pix(['h'], { h: '#fff' }, 12, 12)}</g>`);
+    return svg(`<g shape-rendering="crispEdges">${pix(body, { b: c, d }, 4, 6)}${pix(e, { w: '#fff', k: '#1a1030' }, 4, 10)}${pix(m, { k: '#1a1030', p: '#ff7fa8' }, 4, 38)}${pix(['pp....pp'], { p: '#ff7fa8' }, 12, 34)}${pix(['h'], { h: '#fff' }, 12, 12)}</g>`);
   },
   mascotHands: () => svg('<g shape-rendering="crispEdges" fill="#3fd48a"><rect x="18" y="4" width="24" height="16"/><rect x="62" y="4" width="24" height="16"/></g>', 'paws', '0 0 104 30'),
   finish: (on) => svg(`<g shape-rendering="crispEdges">${pix(COIN, on ? { y: '#ffe14d', o: '#b89c1c' } : { y: '#3a3566', o: '#2e2866' }, 2, 2, 4)}</g>`, 'finish', '0 0 24 24'),

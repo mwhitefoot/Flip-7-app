@@ -1,5 +1,5 @@
 /** Dinosaurs: friendly dinos, stomps and roars. */
-import { defineTheme, randomAvatar, svg, tile, pick, eyes, blush, hands, scatter } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, pick, eyes, blush, hands, scatter, isSad } from './kit.js';
 import { tone, thump, roar, marimba } from '../sound.js';
 
 const PRINT = '<ellipse rx="5" ry="6"/><ellipse cx="-6" cy="-9" rx="2.2" ry="3.6" transform="rotate(-25 -6 -9)"/><ellipse cy="-11" rx="2.2" ry="3.6"/><ellipse cx="6" cy="-9" rx="2.2" ry="3.6" transform="rotate(25 6 -9)"/>';
@@ -18,7 +18,7 @@ export default defineTheme({
     <path d="M8 40 Q8 18 32 17 Q56 18 56 40 Q56 58 32 58 Q8 58 8 40Z" fill="${c}"/>
     <ellipse cx="32" cy="49" rx="15" ry="8.5" fill="#fff" opacity=".3"/><circle cx="18" cy="26" r="2.4" fill="#fff" opacity=".25"/><circle cx="47" cy="30" r="3" fill="#fff" opacity=".25"/>
     ${eyes(mood, -3)}<circle cx="28.5" cy="44" r="1.3" fill="#2a1530"/><circle cx="35.5" cy="44" r="1.3" fill="#2a1530"/>
-    ${mood === 'sad' ? '<path d="M25 53 q7 -5 14 0" stroke="#2a1530" stroke-width="2.2" fill="none" stroke-linecap="round"/>' : '<path d="M22 48 q10 8 20 0" stroke="#2a1530" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M26 50 l1.6 2.6 1.6 -1.8 M35 51 l1.6 -1.8 1.6 2.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linejoin="round"/>'}${blush(43, 14, 50)}`),
+    ${isSad(mood) ? '<path d="M25 53 q7 -5 14 0" stroke="#2a1530" stroke-width="2.2" fill="none" stroke-linecap="round"/>' : '<path d="M22 48 q10 8 20 0" stroke="#2a1530" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M26 50 l1.6 2.6 1.6 -1.8 M35 51 l1.6 -1.8 1.6 2.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linejoin="round"/>'}${blush(43, 14, 50)}`),
   mascotHands: () => hands('#4caf50', '<path d="M22 20 l2 4 M30 21 v5 M38 20 l-2 4 M66 20 l2 4 M74 21 v5 M82 20 l-2 4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'),
   finish: (on) => svg(`<ellipse cx="12" cy="13" rx="8" ry="10" fill="${on ? '#f2c14e' : '#e9efd8'}" stroke="#2b3a12" stroke-width="1.2"/><circle cx="9" cy="10" r="1.6" fill="#4caf50"/><circle cx="15" cy="15" r="2" fill="#4caf50"/>`, 'finish', '0 0 24 24'),
   pattern: () => tile(`<g fill="#2f6b1f" opacity=".18">${scatter(PRINT, [[40, 60, 1.2, -20], [70, 110, 1.2, -10], [180, 40, 1, 30], [200, 200, 1.3, 10], [230, 160, 1.3, 20]])}</g><g fill="#2f6b1f" opacity=".22">${scatter(FERN, [[120, 250, 1.2, -10], [20, 250, 0.9, 15], [250, 110, 0.8, -20]])}</g>`),

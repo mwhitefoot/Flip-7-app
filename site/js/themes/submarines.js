@@ -1,5 +1,5 @@
 /** Submarines: periscopes, sonar pings and the deep blue. Night only. */
-import { defineTheme, randomAvatar, svg, tile, eyes, blush, hands, scatter, shade } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, eyes, blush, hands, scatter, shade, isSad } from './kit.js';
 import { tone, bubble, bell, noise, warble } from '../sound.js';
 
 const FISH = '<path d="M-10 0 q8 -8 16 0 q-8 8 -16 0z M6 0 l6 -5 v10z"/>';
@@ -16,7 +16,7 @@ export default defineTheme({
     <ellipse cx="32" cy="38" rx="28" ry="16" fill="${c}"/>
     <circle cx="23" cy="36" r="8.5" fill="#cfe8ff" stroke="${shade(c, -0.3)}" stroke-width="3"/><circle cx="41" cy="36" r="8.5" fill="#cfe8ff" stroke="${shade(c, -0.3)}" stroke-width="3"/>
     ${eyes(mood, 0)}
-    <path d="M28 ${mood === 'sad' ? 49 : 47} q4 ${mood === 'sad' ? -3 : 3} 8 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>${blush(46, 13, 51)}
+    <path d="M28 ${isSad(mood) ? 49 : 47} q4 ${isSad(mood) ? -3 : 3} 8 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>${blush(46, 13, 51)}
     <path d="M10 44 h44" stroke="${shade(c, -0.15)}" stroke-width="2" opacity=".6"/>`),
   mascotHands: () => hands('#ffc21a'),
   finish: (on) => svg(`<circle cx="12" cy="12" r="9" fill="${on ? '#cfe8ff' : '#1d4a6a'}" stroke="${on ? '#ffc21a' : '#2f6a90'}" stroke-width="3"/>`, 'finish', '0 0 24 24'),

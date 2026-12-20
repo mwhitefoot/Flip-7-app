@@ -14,7 +14,9 @@
  *   font (optional)       { display: CSS family, weight, heading, headingWeight, wide: true for wide fonts, glow }
  *                         Families: Fredoka, Nunito, Cinzel, Orbitron, Creepster, Press Start 2P, Rye, Pacifico
  *   mascotColor           the theme's own character colour
- *   avatar(c, mood)       player character in colour c; mood 'happy' | 'sad' | 'wide'
+ *   avatar(c, mood)       player character in colour c; mood is one of MOODS: 'happy' | 'laugh' | 'wide'
+ *                         | 'sad' | 'angry'. Use eyes()/mouth()/face() and isHappy()/isSad() and every
+ *                         mood comes for free; a theme that draws its own eyes should handle all five
  *   mascotHands(optional) SVG for the paws/hands under the peeking mascot
  *   pattern()             tiled page background; return motif SVG markup for a 260x260 tile
  *   decor()               winner-screen backdrop (use svg(..., 'deco big') etc.)
@@ -47,19 +49,37 @@ export const randomAvatar = (theme, colors) => ({ glide: false, svg: theme.avata
 export const scatter = (motif, spots) => spots.map(([x, y, s = 1, r = 0]) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${motif}</g>`).join('');
 
 const INK = '#2a1530';
-/** Eyes for the three moods. `dy` moves them up or down; `ink` changes their colour. */
+/** The five moods a character can show. */
+export const MOODS = ['happy', 'laugh', 'wide', 'sad', 'angry'];
+/** For theme art that only has two looks: laughing counts as happy, angry counts as sad. */
+export const isHappy = (m) => m === 'happy' || m === 'laugh';
+export const isSad = (m) => m === 'sad' || m === 'angry';
+
+/**
+ * Eyes for each mood. `dy` moves them up or down; `ink` changes their colour.
+ *   happy  smiling arcs          laugh  squeezed shut (> <)
+ *   wide   open, with sparkles   sad    worried brows, a tear
+ *   angry  brows pulled down to the middle
+ * Open eyes sit in a <g class="bl"> so the app can make them blink.
+ */
 export function eyes(mood, dy = 0, ink = INK) {
+  const open = `<ellipse cx="23" cy="36" rx="4.6" ry="5.4" fill="${ink}"/><ellipse cx="41" cy="36" rx="4.6" ry="5.4" fill="${ink}"/><circle cx="21.4" cy="34" r="1.8" fill="#fff"/><circle cx="39.4" cy="34" r="1.8" fill="#fff"/><circle cx="25" cy="38.4" r=".9" fill="#fff"/><circle cx="43" cy="38.4" r=".9" fill="#fff"/>`;
   const e = {
     happy: `<path d="M19 36 q4 -5 8 0 M37 36 q4 -5 8 0" stroke="${ink}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`,
-    sad: `<path d="M19 33 l7 3 M45 33 l-7 3" stroke="${ink}" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="23" cy="39" rx="2.8" ry="3.4" fill="${ink}"/><ellipse cx="41" cy="39" rx="2.8" ry="3.4" fill="${ink}"/>`,
-    wide: `<ellipse cx="23" cy="36" rx="4.6" ry="5.4" fill="${ink}"/><ellipse cx="41" cy="36" rx="4.6" ry="5.4" fill="${ink}"/><circle cx="21.4" cy="34" r="1.8" fill="#fff"/><circle cx="39.4" cy="34" r="1.8" fill="#fff"/><circle cx="25" cy="38.4" r=".9" fill="#fff"/><circle cx="43" cy="38.4" r=".9" fill="#fff"/>`,
+    laugh: `<path d="M18.5 32.5 l7.5 3.5 -7.5 3.5 M45.5 32.5 l-7.5 3.5 7.5 3.5" stroke="${ink}" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    sad: `<path d="M18 31.5 l7 -2.6 M46 31.5 l-7 -2.6" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="23" cy="37" rx="3" ry="3.6" fill="${ink}"/><ellipse cx="41" cy="37" rx="3" ry="3.6" fill="${ink}"/><circle cx="22" cy="35.8" r="1" fill="#fff"/><circle cx="40" cy="35.8" r="1" fill="#fff"/><path d="M45 40 q-2 3.6 0 5 q2 -1.4 0 -5z" fill="#7cc6ff"/>`,
+    angry: `<path d="M17 29.5 l9.5 4.2 M47 29.5 l-9.5 4.2" stroke="${ink}" stroke-width="3" stroke-linecap="round"/><ellipse cx="23" cy="37.5" rx="3.4" ry="3.2" fill="${ink}"/><ellipse cx="41" cy="37.5" rx="3.4" ry="3.2" fill="${ink}"/>`,
+    wide: `<g class="bl">${open}</g>`,
   };
   return `<g transform="translate(0 ${dy})">${e[mood] || e.wide}</g>`;
 }
-/** Smile (or frown when sad) centred at x=32. */
-export const mouth = (mood, y = 45, ink = INK) => (mood === 'sad'
-  ? `<path d="M28 ${y + 2} q4 -3.5 8 0" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/>`
-  : `<path d="M28 ${y} q4 4 8 0" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/>`);
+/** Mouth centred at x=32: a smile, a frown, an open laugh or a cross grimace. */
+export function mouth(mood, y = 45, ink = INK) {
+  if (mood === 'sad') return `<path d="M28 ${y + 2} q4 -3.5 8 0" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  if (mood === 'angry') return `<path d="M27 ${y + 1.5} q2.5 -2 5 0 q2.5 2 5 0" stroke="${ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  if (mood === 'laugh') return `<path d="M26 ${y - 1} q6 0 12 0 q-1 8 -6 8 q-5 0 -6 -8z" fill="${ink}"/><path d="M29 ${y + 4.5} q3 -2.4 6 0 q-1 2.4 -3 2.4 q-2 0 -3 -2.4z" fill="#ff7f9a"/>`;
+  return `<path d="M28 ${y} q4 4 8 0" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+}
 export const blush = (y = 43, x1 = 15, x2 = 49) => `<ellipse cx="${x1}" cy="${y}" rx="4.4" ry="2.6" fill="#ff7fa8" opacity=".6"/><ellipse cx="${x2}" cy="${y}" rx="4.4" ry="2.6" fill="#ff7fa8" opacity=".6"/>`;
 /** Eyes + mouth + blush in one go. */
 export const face = (mood, { dy = 0, mouthY = 45, blushY = 43, ink = INK } = {}) => eyes(mood, dy, ink) + mouth(mood, mouthY, ink) + blush(blushY);

@@ -1,5 +1,5 @@
 /** Valentine's: hearts, love letters and a music box. */
-import { defineTheme, randomAvatar, svg, tile, face, hands, scatter, shade } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, face, hands, scatter, shade, isHappy } from './kit.js';
 import { tone, bell, kalimba, thump, noise } from '../sound.js';
 
 const HEART = 'M0 9 C-14 0 -12 -11 -5 -11 C-2 -11 0 -8 0 -6 C0 -8 2 -11 5 -11 C12 -11 14 0 0 9Z';
@@ -18,7 +18,7 @@ export default defineTheme({
   avatar: (c, mood = 'wide') => svg(`<path d="M32 59 C9 45 3 33 5 22 C7 10 22 5 32 18 C42 5 57 10 59 22 C61 33 55 45 32 59Z" fill="${c}"/>
     <ellipse cx="18" cy="20" rx="6" ry="3.5" fill="#fff" opacity=".4" transform="rotate(-30 18 20)"/>
     ${face(mood, { dy: -3, mouthY: 42, blushY: 39 })}
-    ${mood === 'happy' ? `<path transform="translate(52 10) scale(.35)" d="${HEART}" fill="${shade(c, -0.25)}"/>` : ''}`),
+    ${isHappy(mood) ? `<path transform="translate(52 10) scale(.35)" d="${HEART}" fill="${shade(c, -0.25)}"/>` : ''}`),
   mascotHands: () => hands('#ff5d8f'),
   finish: (on) => svg(`<path transform="translate(12 13) scale(.9)" d="${HEART}" fill="${on ? '#e8336d' : '#f3d3de'}"/>`, 'finish', '0 0 24 24'),
   trophy: svg(`<path transform="translate(30 22) scale(1.6)" d="${HEART}" fill="#e8336d" stroke="#3a0f22" stroke-width="1.4"/><path d="M6 30 L54 10" stroke="#ffc93c" stroke-width="3"/><path d="M54 10 l-8 0 4 6z" fill="#ffc93c"/>`, 'trophy', '0 0 60 40'),

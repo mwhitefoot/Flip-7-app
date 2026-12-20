@@ -1,5 +1,5 @@
 /** Easter: bunnies, eggs and birdsong. */
-import { defineTheme, randomAvatar, svg, tile, pick, eyes, blush, hands, scatter } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, pick, eyes, blush, hands, scatter, isSad } from './kit.js';
 import { tone, arp, woodblock, squeak, noise, flute } from '../sound.js';
 
 const egg = (c, stripe = '#fff') => `<ellipse rx="9" ry="12" fill="${c}"/><path d="M-9 1 l3 -3 3 3 3 -3 3 3 3 -3 3 3" stroke="${stripe}" stroke-width="1.8" fill="none"/>`;
@@ -14,11 +14,11 @@ export default defineTheme({
     light: { bg: '#e9defd', card: '#fffdf7', ink: '#3d2b5c', soft: '#5f4f80', line: '#f1ebff', field: '#ffffff', btn: '#6c4cbf', btnInk: '#ffffff', btnSh: '#45307f', sun: '#ffd36b', sunSh: '#c9a03a', accent: '#ff7eb6' },
     dark: { bg: '#2a2140', card: '#3a2f57', ink: '#fbf7ff', soft: '#c8bde6', line: '#4c3f70', field: '#2a2140', btn: '#ffd36b', btnInk: '#2a2140', btnSh: '#b89530', sun: '#ffd36b', sunSh: '#b89530', accent: '#ff9cc8' },
   },
-  avatar: (c, mood = 'wide') => svg(`<ellipse cx="22" cy="14" rx="6.5" ry="14" fill="${c}"/><ellipse cx="42" cy="14" rx="6.5" ry="14" fill="${c}" transform="rotate(${mood === 'sad' ? 25 : 0} 42 26)"/>
-    <ellipse cx="22" cy="15" rx="3" ry="10" fill="#ffc6dc"/><ellipse cx="42" cy="15" rx="3" ry="10" fill="#ffc6dc" transform="rotate(${mood === 'sad' ? 25 : 0} 42 26)"/>
+  avatar: (c, mood = 'wide') => svg(`<ellipse cx="22" cy="14" rx="6.5" ry="14" fill="${c}"/><ellipse cx="42" cy="14" rx="6.5" ry="14" fill="${c}" transform="rotate(${isSad(mood) ? 25 : 0} 42 26)"/>
+    <ellipse cx="22" cy="15" rx="3" ry="10" fill="#ffc6dc"/><ellipse cx="42" cy="15" rx="3" ry="10" fill="#ffc6dc" transform="rotate(${isSad(mood) ? 25 : 0} 42 26)"/>
     <ellipse cx="32" cy="41" rx="23" ry="19" fill="${c}"/><ellipse cx="32" cy="49" rx="10" ry="7" fill="#fff" opacity=".55"/>
     ${eyes(mood, 1)}<path d="M29.5 44 h5 l-2.5 2.6z" fill="#ff6f9a"/>
-    ${mood === 'sad' ? '<path d="M28 52 q4 -3.5 8 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>' : '<path d="M32 46.6 v2.2 M32 48.8 q-2.4 2.6 -5 1 M32 48.8 q2.4 2.6 5 1" stroke="#2a1530" stroke-width="1.7" fill="none" stroke-linecap="round"/><rect x="30.3" y="49.4" width="3.4" height="3" rx=".8" fill="#fff"/>'}${blush(46)}`),
+    ${isSad(mood) ? '<path d="M28 52 q4 -3.5 8 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>' : '<path d="M32 46.6 v2.2 M32 48.8 q-2.4 2.6 -5 1 M32 48.8 q2.4 2.6 5 1" stroke="#2a1530" stroke-width="1.7" fill="none" stroke-linecap="round"/><rect x="30.3" y="49.4" width="3.4" height="3" rx=".8" fill="#fff"/>'}${blush(46)}`),
   mascotHands: () => hands('#c9a6ff', '<g fill="#ffc6dc"><circle cx="30" cy="16" r="4"/><circle cx="74" cy="16" r="4"/></g>'),
   finish: (on) => svg(`<g transform="translate(12 12)">${egg(on ? '#ff7eb6' : '#d9ccf5', on ? '#ffd36b' : '#fff')}</g>`, 'finish', '0 0 24 24'),
   pattern: () => tile(`<g opacity=".5">${scatter(egg('#ff9cc8'), [[40, 40]])}${scatter(egg('#8fd3ff'), [[190, 110, 0.9, 20]])}${scatter(egg('#ffd36b'), [[90, 200, 0.8, -15]])}${scatter(egg('#a8e6a1'), [[230, 230, 0.7]])}</g><g opacity=".55">${scatter(FLOWER, [[140, 40], [30, 130, 0.8], [200, 30, 0.7], [160, 220, 0.9]])}</g>`),

@@ -1,5 +1,49 @@
 # Review log
 
+## Version 6.1 (December 2026): characters come alive
+
+**What changed**
+- **Five faces for every character in all 45 themes:** happy, laughing, curious, sad and cross. The old "sad" face had brows that slanted down to the middle, which read as cross. Sad now has worried brows and a tear, and cross has its own pulled-down brows and a grimace.
+- **Reactions** to everything that happens: picked, card added, bust, Second Chance, Flip 7, round banked, review, winner, added, moved and removed players, and the theme preview. The full list is in the README.
+- **Idle life:** a slow breath and a blink, each character on its own timing.
+- **The leaderboard moves instead of jumping.** Cards slide to their new places, and bars and runners travel on from where they were, not from zero.
+- **A setting** to turn movement off (Settings → Theme → Character animations). The phone's reduce-motion setting is respected too.
+
+### Animator review
+
+| Principle | How it's applied |
+|---|---|
+| Anticipation | Every jump starts with a squash down: hop, flip, dance |
+| Squash and stretch | Kept to about 10% so characters stay recognisable |
+| Follow-through | A landing squash, then a small overshoot before settling |
+| Slow in, slow out | Each pose-to-pose step eases on its own. Jumps slow into the peak and speed into the landing. A first draft used one curve for the whole move, which bunched the early poses; it was changed |
+| Arcs and secondary action | Shakes rotate as well as slide; laughs wobble as they bounce |
+| Staging | One reaction per character at a time (a new one replaces the old). On the leaderboard, reactions run one after another down the table, 0.14 seconds apart, so the eye can follow |
+| Acting | A bust is cross first, then sulks: two beats, not one. A Flip 7 is a literal flip |
+| Timing | 0.35 seconds for a nod, 0.56 for a hop, about 1 second for a laugh or flip, 3 seconds for the winner's dance |
+
+### UX review
+
+The aim was "don't ruin the app".
+- **Never in the way.** Nothing waits for an animation. The only delay is a fifth of a second when removing a player, so the character can shrink away, and double taps are ignored while that runs. Seven quick taps while characters move all register.
+- **No layout shift.** Only `transform` is animated, and faces are swapped inside the same SVG element, so nothing reflows and no running move is cut off.
+- **Quiet when it should be.** The idle movement is a 1.5% breath and a blink every few seconds, so a still board stays calm. The big moments (Flip 7, the winner) get the big moves.
+- **Meaning, not decoration.** Every reaction says something about the game: who's up, who scored, who bust, who won.
+- **Accessible.** The characters are decorative (`aria-hidden`), so screen readers are unaffected. With reduce-motion or the setting off, the faces still tell the story without movement.
+- **One bug found in testing.** Switching animations off didn't stop the idle breathing on some screens (a CSS specificity slip). Fixed, and now covered by the check below.
+
+### Checks
+
+| Check | Result |
+|---|---|
+| `npm test`, plus a new test that every theme draws five different faces | 267 of 267 pass |
+| A sheet of all 225 faces (45 themes × 5 moods) | All read clearly |
+| `tools/check_animations.py` (new): faces during and after each reaction, quick taps, 12 players reacting at once, animations off, reduce motion, console errors | 15 of 15 pass. 95% of frames under 17 ms with 12 characters reacting |
+| Filmstrips of bust, Flip 7, picked, round banked, players added and the winner | Moves read clearly and settle back. The hero overlaps its name for a moment at the top of a flip, which was left in as part of the joke |
+| Full games, 12 players on a 360px phone, contrast and tap-target check on every screen in all 45 themes | No issues |
+
+---
+
 ## Version 6.0 (December 2026): 30 new themes (45 in all)
 
 **What changed**

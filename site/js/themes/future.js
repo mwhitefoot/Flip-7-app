@@ -1,10 +1,12 @@
 /** Future: robots, neon and synths. */
-import { defineTheme, randomAvatar, svg, tile } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, isSad } from './kit.js';
 import { tone, arp, laser, noise, chirp } from '../sound.js';
 
 const robotEyes = {
   happy: '<path d="M19 35 q4 -5 8 0 M37 35 q4 -5 8 0" stroke="#6ff6ff" stroke-width="3" fill="none" stroke-linecap="round"/>',
   sad: '<path d="M19 37 h8 M37 37 h8" stroke="#ff5c7a" stroke-width="3" stroke-linecap="round"/><path d="M20 32 l6 2 M44 32 l-6 2" stroke="#ff5c7a" stroke-width="2" stroke-linecap="round"/>',
+  laugh: '<path d="M19 32 l7 3.5 -7 3.5 M45 32 l-7 3.5 7 3.5" stroke="#6ff6ff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  angry: '<rect x="18" y="33" width="10" height="5" rx="1.5" fill="#ff5c7a"/><rect x="36" y="33" width="10" height="5" rx="1.5" fill="#ff5c7a"/><path d="M17 28 l10 4 M47 28 l-10 4" stroke="#ff5c7a" stroke-width="2.6" stroke-linecap="round"/>',
   wide: '<rect x="18" y="30" width="10" height="9" rx="3" fill="#6ff6ff"/><rect x="36" y="30" width="10" height="9" rx="3" fill="#6ff6ff"/><rect x="20" y="31.5" width="3" height="3" rx="1" fill="#fff"/><rect x="38" y="31.5" width="3" height="3" rx="1" fill="#fff"/>',
 };
 export default defineTheme({
@@ -17,7 +19,7 @@ export default defineTheme({
     <rect x="3" y="28" width="5" height="14" rx="2.5" fill="${c}"/><rect x="56" y="28" width="5" height="14" rx="2.5" fill="${c}"/>
     <rect x="13" y="22" width="38" height="24" rx="9" fill="#0b1220"/>
     ${robotEyes[mood] || robotEyes.wide}
-    <path d="${mood === 'sad' ? 'M27 43 q5 -3 10 0' : 'M27 41 q5 4 10 0'}" stroke="${mood === 'sad' ? '#ff5c7a' : '#6ff6ff'}" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="${mood === 'laugh' ? 'M26 40 q6 7 12 0z' : isSad(mood) ? 'M27 43 q5 -3 10 0' : 'M27 41 q5 4 10 0'}" stroke="${isSad(mood) ? '#ff5c7a' : '#6ff6ff'}" stroke-width="2" fill="none" stroke-linecap="round"/>
     <path d="M22 51 h20" stroke="#0b1220" stroke-width="2" opacity=".5" stroke-dasharray="3 2"/>
     <rect x="11" y="16" width="14" height="3" rx="1.5" fill="#fff" opacity=".3"/>`),
   mascotHands: () => svg('<rect x="18" y="4" width="24" height="18" rx="6" fill="#8a9bb0"/><rect x="62" y="4" width="24" height="18" rx="6" fill="#8a9bb0"/><circle cx="30" cy="13" r="3" fill="#ff3df2"/><circle cx="74" cy="13" r="3" fill="#ff3df2"/>', 'paws', '0 0 104 30'),

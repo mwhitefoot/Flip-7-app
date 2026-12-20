@@ -13,6 +13,10 @@ import { buzz } from '../sound.js';
 import { burst } from '../fx.js';
 import { $, esc, show, hide, isOpen, toast, inkOn, infoBox } from './dom.js';
 import { T } from './theme.js';
+import { ch, play, charOf } from './anim.js';
+
+/** What the current player's hand looked like at the last draw, to pick a reaction. */
+let seen = null;
 
 /** Colour for each number card (darker hues so the digits pass contrast on white). */
 const NUM_HUE = ['#8c7d8a', '#e0503a', '#c4561a', '#9a7000', '#4e9a33', '#13997a', '#1a88b0', '#3a6fd6', '#6a56d6', '#a04ec4', '#d03f8a', '#e0364d', '#4a3a8c'];
@@ -22,12 +26,14 @@ export function openSheet(edit = null) {
   const G = S.game;
   if (edit != null) setDraft({ e: G.rounds[edit].map((x) => R.sanitizeEntry(x)), cur: 'rev', edit, at: G.rounds.length });
   else if (!S.draft || S.draft.edit != null || S.draft.at !== G.rounds.length) setDraft({ e: G.players.map(R.blankEntry), cur: 0, edit: null, at: G.rounds.length });
+  seen = null;
   show('sheet', '#nextP');
   renderSheet();
 }
 
 export function closeSheet() {
   hide('sheet');
+  seen = null;
   if (S.draft?.edit != null) setDraft(null); // unsaved fixes are dropped; a new round in progress is kept
 }
 
@@ -147,7 +153,7 @@ export function renderSheet(moved = false) {
   $('strip').innerHTML = G.players.map((p, i) => {
     const e = d.e[i];
     const touched = R.isTyped(e) || e.bust || e.nums.length || e.mods.length;
-    return `<button class="st ${d.cur === i ? 'on' : ''} ${touched ? 'done' : ''}" data-p="${i}" style="--c:${p.c}">${T.avatar(p.c, R.isBust(e) ? 'sad' : 'wide')}${esc(p.n)} <b>${R.isBust(e) ? '✕' : R.scoreEntry(e)}</b></button>`;
+    return `<button class="st ${d.cur === i ? 'on' : ''} ${touched ? 'done' : ''}" data-p="${i}" style="--c:${p.c}">${ch(T, p.c, R.isBust(e) ? 'sad' : 'wide', 's' + i)}${esc(p.n)} <b>${R.isBust(e) ? '✕' : R.scoreEntry(e)}</b></button>`;
   }).join('') + `<button class="st rev ${d.cur === 'rev' ? 'on' : ''}" data-p="rev">Review ✓</button>`;
   $('strip').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: moved ? 'smooth' : 'auto' });
   if (d.cur === 'rev') return renderReview();
@@ -162,7 +168,7 @@ export function renderSheet(moved = false) {
   $('pane').innerHTML = `
     <div class="who" style="background:${R.isBust(e) ? 'var(--bustBg)' : p.c};--whoInk:${R.isBust(e) ? '#fff' : inkOn(p.c)}">
       <button class="arr" data-go="${i - 1}" ${i === 0 ? 'disabled' : ''} aria-label="Previous player">${ICONS.left}</button>
-      <div class="mid">${T.avatar('#ffffff', R.isBust(e) ? 'sad' : R.isFlip7(e) ? 'happy' : 'wide')}<div class="nm">${esc(p.n)}<small id="whoSub">${R.isBust(e) ? 'Bust! Scores 0' : `${before} → ${before + score}`}</small></div><div class="num" id="liveNum" aria-live="polite">${score}</div></div>
+      <div class="mid">${ch(T, '#ffffff', R.isBust(e) ? 'sad' : R.isFlip7(e) ? 'happy' : 'wide', 'hero')}<div class="nm">${esc(p.n)}<small id="whoSub">${R.isBust(e) ? 'Bust! Scores 0' : `${before} → ${before + score}`}</small></div><div class="num" id="liveNum" aria-live="polite">${score}</div></div>
       <button class="arr" data-go="${i + 1}" aria-label="Next player">${ICONS.right}</button>
     </div>
     ${oddsPanel(e, p.n, deck)}
@@ -181,10 +187,31 @@ export function renderSheet(moved = false) {
       ${S.prefs.odds ? extraCards(e) : ''}
     </div>
     <div class="typed"><label for="manualIn">Rather type the score?</label><input id="manualIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="–" value="${typed ? esc(e.manual) : ''}"><button id="untype" class="${typed ? '' : 'hide'}">Use cards</button></div>`;
+  react(i, e);
   $('prevP').disabled = i === 0;
   const nx = G.players[i + 1];
   $('nextP').textContent = nx ? `Next: ${nx.n} ›` : 'Review round ›';
 }
+
+/**
+ * The current player's character reacts to what just changed: picked (hop),
+ * a card added (nod), bust (cross, then sulks), Flip 7 (a flip), a Second
+ * Chance (a laugh of relief).
+ */
+function react(i, e) {
+  const now = { cur: i, n: e.nums.length, bust: R.isBust(e), f7: R.isFlip7(e), sc: e.second || 0 };
+  const hero = charOf($('pane'), 'hero');
+  const was = seen;
+  seen = now;
+  if (!was || was.cur !== i) { play(hero, 'hop'); play(charOf($('strip'), 's' + i), 'hop', { delay: 60 }); return; }
+  if (now.bust && !was.bust) { play(hero, 'angry'); play(charOf($('strip'), 's' + i), 'angry'); }
+  else if (now.f7 && !was.f7) play(hero, 'flip');
+  else if (now.sc > was.sc) play(hero, 'laugh');
+  else if (now.n > was.n || (!now.bust && was.bust)) play(hero, 'nod');
+}
+
+/** Forget the last hand when the sheet closes, so reopening counts as picking someone. */
+export const forgetSeen = () => { seen = null; };
 
 function renderReview() {
   const d = S.draft;
@@ -195,10 +222,13 @@ function renderReview() {
     G.players.map((p, i) => {
       const e = d.e[i];
       const s = R.scoreEntry(e);
-      return `<button class="rvr ${R.isBust(e) ? 'b' : ''}" data-go="${i}">${T.avatar(p.c, R.isBust(e) ? 'sad' : R.isFlip7(e) ? 'happy' : 'wide')}<span class="n">${esc(p.n)}<small>${esc(detail(e))}</small></span><span class="s">${R.isBust(e) ? '0' : '+' + s}<small>→ ${before[i] + s}</small></span></button>`;
+      return `<button class="rvr ${R.isBust(e) ? 'b' : ''}" data-go="${i}">${ch(T, p.c, R.isBust(e) ? 'sad' : R.isFlip7(e) ? 'happy' : 'wide', 'v' + i)}<span class="n">${esc(p.n)}<small>${esc(detail(e))}</small></span><span class="s">${R.isBust(e) ? '0' : '+' + s}<small>→ ${before[i] + s}</small></span></button>`;
     }).join('')}</div>`;
   $('prevP').disabled = false;
   $('nextP').textContent = d.edit != null ? 'Save changes' : 'Bank the round';
+  // Arriving at the review: everyone glances up in turn; busts sulk.
+  if (seen?.cur !== 'rev') d.e.forEach((e, i) => play(charOf($('pane'), 'v' + i), R.isBust(e) ? 'sulk' : R.isFlip7(e) ? 'laugh' : 'nod', { delay: 120 + i * 90 }));
+  seen = { cur: 'rev' };
 }
 
 const curEntry = () => S.draft.e[S.draft.cur];

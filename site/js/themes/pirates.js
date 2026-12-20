@@ -1,5 +1,5 @@
 /** Pirates: parrots, treasure and cannons. */
-import { defineTheme, randomAvatar, svg, tile, eyes, blush, hands, scatter, shade, pick } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, eyes, blush, hands, scatter, shade, pick, isSad } from './kit.js';
 import { tone, noise, thump, jingle, squeak, brass, woodblock } from '../sound.js';
 
 const COIN = '<circle r="7" fill="#ffc93c" stroke="#b8860b" stroke-width="1.5"/><path d="M-2 -3 h4 M-2 0 h4 M-2 3 h4" stroke="#b8860b" stroke-width="1.2"/>';
@@ -25,7 +25,7 @@ export default defineTheme({
     ${eyes(mood, -1)}
     <circle cx="41" cy="35" r="7" fill="#1b1b1b"/><path d="M34 31 L56 23 M34 33 L10 25" stroke="#1b1b1b" stroke-width="2"/>
     <path d="M27 40 q5 -4 10 0 q1 10 -5 13 q-6 -3 -5 -13z" fill="#ffcf4a" stroke="#c48a00" stroke-width="1"/>
-    ${mood === 'sad' ? '<path d="M28 50 q4 -2 8 0" stroke="#c48a00" stroke-width="1.6" fill="none"/>' : ''}${blush(44, 14, 50)}`),
+    ${isSad(mood) ? '<path d="M28 50 q4 -2 8 0" stroke="#c48a00" stroke-width="1.6" fill="none"/>' : ''}${blush(44, 14, 50)}`),
   mascotHands: () => hands('#5a3a22', '<path d="M18 10 h24 M62 10 h24" stroke="#3a2414" stroke-width="2"/>'),
   finish: (on) => svg(`<g transform="translate(12 12)">${on ? XMARK : '<circle r="5" fill="#e6d3ac"/>'}</g>`, 'finish', '0 0 24 24'),
   trophy: svg('<rect x="8" y="16" width="44" height="22" rx="3" fill="#8a5a2e" stroke="#2b1a0c" stroke-width="2.5"/><path d="M8 16 q22 -16 44 0z" fill="#a8743e" stroke="#2b1a0c" stroke-width="2.5"/><rect x="26" y="18" width="8" height="8" rx="1" fill="#ffc93c" stroke="#2b1a0c" stroke-width="1.5"/><g transform="translate(18 12) scale(.6)">' + COIN + '</g><g transform="translate(42 11) scale(.6)">' + COIN + '</g>', 'trophy', '0 0 60 40'),

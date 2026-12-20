@@ -78,6 +78,40 @@ The setup screen shows the current theme as a card. Tap **Change**, or use **Men
 - **Hear it:** plays a sample of that theme's sounds.
 - **Use / Keep:** applies the theme. **×** closes the picker and keeps the current theme.
 
+## Characters and animation
+
+Every theme's characters have five faces: **happy**, **laughing**, **curious** (wide eyes), **sad** and **cross**. They react to the game:
+
+| When | What the character does |
+|---|---|
+| A player is added | Pops in; the mascot peeking over the card nods |
+| A player is moved up | Hops |
+| A player is removed | Shrinks away |
+| A player is picked while scoring | Hops, smiling |
+| A card is added | Nods |
+| Bust | Puffs up and shakes crossly, then sulks |
+| Second Chance | Laughs with relief |
+| Flip 7 | Does a flip |
+| A round is banked | Everyone reacts in turn down the leaderboard: busts get cross, a Flip 7 flips, the round's top scorer laughs, others nod. Cards slide to their new places and each runner skips along its track |
+| The review screen | Everyone glances up in turn; busts sulk |
+| The winner | Dances and laughs; second place nods along; last place (3 or more players) sulks |
+| Picking a theme | The preview character laughs |
+
+In between, characters breathe gently and blink, each at its own pace.
+
+**Calm by design.**
+- Nothing waits for an animation, and taps are never blocked.
+- Only `transform` is animated, so the page never reflows.
+- Reactions last 0.35 to 1.2 seconds.
+- **Settings → Theme → Character animations** turns movement off. Characters still change face.
+- The phone's reduce-motion setting does the same automatically.
+
+**How it's built.**
+- `site/js/ui/anim.js` draws characters that can be animated (`ch()`), and plays reactions (`play(el, kind)`) with the Web Animations API, swapping the face for as long as the move lasts.
+- The idle breathing and blinking are CSS (`.ch`, `.bl` in `app.css`).
+- Themes get all five faces from `kit.eyes()`, `kit.mouth()` and `kit.face()`. Art that only has two looks uses `isHappy()` and `isSad()`.
+- `tools/check_animations.py` checks it all in a browser.
+
 ## Odds helper
 
 Optional, and off by default. Turn it on in **Menu → Settings → Odds helper**.
@@ -131,7 +165,7 @@ The same run checks the keep-flipping figures by making players flip on: within 
 **Menu → Settings** holds:
 - **Sound:** on or off, **Test sound**, and a line saying whether the phone's audio is working
 - **Odds helper:** on or off, and **Deck carries over between rounds** (switch off if you shuffle every round)
-- **Theme:** the current theme and **Change**
+- **Theme:** the current theme, **Change**, and **Character animations**
 - **Privacy:** what's stored, and **Clear everything on this phone**
 - **About:** version and the trademark note
 
@@ -153,6 +187,7 @@ site/                      Everything the phone downloads (served as static file
   js/ui/sheet.js           Round scoring sheet, including the odds panel
   js/ui/settings.js        Settings sheet
   js/ui/win.js             Winner party
+  js/ui/anim.js            Character animator: faces and movement for every reaction
   js/themes/index.js       Theme registry, groups, and tokenStyle() which turns a palette into CSS variables
   js/themes/kit.js         Shared theme helpers: SVG, faces, defaults, and the theme field reference
   js/themes/<id>.js        One file per theme (15): art, palette, wording, particles and sounds
@@ -172,6 +207,7 @@ test/
   server.test.js           Static serving, security headers, no path traversal
 tools/
   odds_calibration.mjs     Full-game simulator that measures how true the odds helper's figures are
+  check_animations.py      Plays reactions in a browser: faces, timing, quick taps, frame rate, calm modes
   check_sounds.py          Renders every sound of every theme in a browser and checks it's audible and not clipping
 docs/
   PRIVACY.md               What's stored, where, and what's never collected

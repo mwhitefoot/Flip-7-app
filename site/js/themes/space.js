@@ -1,5 +1,5 @@
 /** Space: aliens, rockets and lasers. */
-import { defineTheme, randomAvatar, svg, tile, pick, eyes, blush, STAR } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, pick, eyes, blush, STAR, isSad } from './kit.js';
 import { tone, arp, laser, noise, warble } from '../sound.js';
 const smile = (y = 45) => `<path d="M28 ${y} q4 4 8 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>`;
 const frown = (y = 47) => `<path d="M28 ${y} q4 -3.5 8 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>`;
@@ -13,7 +13,7 @@ export default defineTheme({
     <ellipse cx="32" cy="36" rx="25" ry="22" fill="${c}"/>
     <ellipse cx="25" cy="22" rx="8" ry="4" fill="#fff" opacity=".3" transform="rotate(-20 25 22)"/>
     <circle cx="47" cy="47" r="2.2" fill="#fff" opacity=".25"/><circle cx="15" cy="30" r="1.6" fill="#fff" opacity=".25"/>
-    ${eyes(mood, -1)}${mood === 'sad' ? frown(48) : smile(45)}${blush(42)}`),
+    ${eyes(mood, -1)}${isSad(mood) ? frown(48) : smile(45)}${blush(42)}`),
   mascotHands: () => svg('<ellipse cx="30" cy="14" rx="13" ry="10" fill="#4fd17a"/><ellipse cx="74" cy="14" rx="13" ry="10" fill="#4fd17a"/><circle cx="24" cy="9" r="3" fill="#3aa65e"/><circle cx="36" cy="9" r="3" fill="#3aa65e"/><circle cx="68" cy="9" r="3" fill="#3aa65e"/><circle cx="80" cy="9" r="3" fill="#3aa65e"/>', 'paws', '0 0 104 30'),
   finish: (done) => svg(`<circle cx="12" cy="12" r="7" fill="${done ? '#ffb347' : '#8a84d6'}"/><ellipse cx="12" cy="12" rx="11.5" ry="3.6" fill="none" stroke="${done ? '#ffd84d' : '#c9c4ff'}" stroke-width="1.8" transform="rotate(-20 12 12)"/>`, 'finish', '0 0 24 24'),
   trophy: svg(`<path d="M18 2 h24 l-6 14 h-12z" fill="#ff6fae"/><circle cx="30" cy="26" r="13" fill="#ffd84d" stroke="#1b1440" stroke-width="2.5"/><path transform="translate(22 18) scale(.68)" d="${STAR}" fill="#ff8c42"/>`, 'trophy', '0 0 60 40'),

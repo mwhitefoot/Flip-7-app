@@ -1,5 +1,5 @@
 /** Diggers: building sites, cones and beeping reverses. */
-import { defineTheme, randomAvatar, svg, tile, eyes, blush, hands, scatter, shade } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, eyes, blush, hands, scatter, shade, isSad } from './kit.js';
 import { tone, noise, thump, engine, horn } from '../sound.js';
 
 const CONE = '<path d="M-9 10 L-3 -12 h6 L9 10z" fill="#ff7a1a"/><path d="M-6 -1 h12 M-7.5 5 h15" stroke="#fff" stroke-width="3"/><rect x="-12" y="10" width="24" height="4" rx="1" fill="#ff7a1a"/>';
@@ -18,7 +18,7 @@ export default defineTheme({
     <rect x="4" y="12" width="30" height="30" rx="5" fill="${c}"/><rect x="8" y="16" width="22" height="16" rx="3" fill="#cfe8ff"/>
     <rect x="28" y="26" width="22" height="16" rx="3" fill="${c}"/><rect x="38" y="20" width="4" height="8" fill="#2b2f36"/>
     <g transform="translate(-13 -12) scale(1)">${eyes(mood, 0)}</g>${blush(32, 10, 28)}
-    <path d="M14 38 q5 ${mood === 'sad' ? -3 : 3} 10 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M14 38 q5 ${isSad(mood) ? -3 : 3} 10 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>
     <rect x="2" y="44" width="50" height="16" rx="8" fill="#2b2f36"/><g fill="#8a929c"><circle cx="10" cy="52" r="4"/><circle cx="21" cy="52" r="3"/><circle cx="33" cy="52" r="3"/><circle cx="44" cy="52" r="4"/></g>
     <rect x="12" y="6" width="8" height="6" rx="2" fill="#ff7a1a"/>`),
   mascotHands: () => hands('#2b2f36'),

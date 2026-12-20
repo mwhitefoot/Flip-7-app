@@ -1,5 +1,5 @@
 /** Cars: racing, revs and horns. */
-import { defineTheme, svg, tile, pick, eyes, scatter } from './kit.js';
+import { defineTheme, svg, tile, pick, eyes, scatter, isSad } from './kit.js';
 import { engine, noise, woodblock, horn } from '../sound.js';
 
 const CHECK = '<g>' + [0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => ((r + c) % 2 ? `<rect x="${c * 4}" y="${r * 4}" width="4" height="4"/>` : '')).join('')).join('') + '</g>';
@@ -17,7 +17,7 @@ export default defineTheme({
     <path d="M5 41 q0 -8 8 -10 l6 -13 q2 -4 6 -4 h14 q4 0 6 4 l6 13 q8 2 8 10 v7 q0 5 -5 5 h-44 q-5 0 -5 -5z" fill="${c}"/>
     <path d="M18 30 l5 -12 q1 -2 3 -2 h12 q2 0 3 2 l5 12z" fill="#d9f2ff"/><path d="M22 18 l4 0 -6 12 h-2z" fill="#fff" opacity=".7"/>
     ${eyes(mood, -12)}<circle cx="13" cy="41" r="4" fill="#fff6c2" stroke="#2a1530" stroke-width="1"/><circle cx="51" cy="41" r="4" fill="#fff6c2" stroke="#2a1530" stroke-width="1"/>
-    ${mood === 'sad' ? '<path d="M24 46 q8 -5 16 0" stroke="#2a1530" stroke-width="2.4" fill="none" stroke-linecap="round"/>' : '<path d="M23 41 q9 8 18 0z" fill="#2a1530"/><path d="M26 42 h12" stroke="#fff" stroke-width="1.4"/>'}
+    ${isSad(mood) ? '<path d="M24 46 q8 -5 16 0" stroke="#2a1530" stroke-width="2.4" fill="none" stroke-linecap="round"/>' : '<path d="M23 41 q9 8 18 0z" fill="#2a1530"/><path d="M26 42 h12" stroke="#fff" stroke-width="1.4"/>'}
     <rect x="9" y="49" width="46" height="3" rx="1.5" fill="#000" opacity=".2"/>`),
   mascotHands: () => svg('<g fill="#2b2f36" stroke="#8a94a3" stroke-width="3"><circle cx="30" cy="15" r="12"/><circle cx="74" cy="15" r="12"/></g><g fill="#cfd6df"><circle cx="30" cy="15" r="5"/><circle cx="74" cy="15" r="5"/></g>', 'paws', '0 0 104 30'),
   finish: () => svg(`<path d="M4 2 v21" stroke="#1d2430" stroke-width="2" stroke-linecap="round"/><g transform="translate(5 3)" fill="#1d2430"><rect width="16" height="12" fill="#fff" stroke="#1d2430"/>${CHECK}</g>`, 'finish', '0 0 24 24'),

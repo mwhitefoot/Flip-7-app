@@ -1,5 +1,5 @@
 /** Cats: pink skies, purrs and meows. */
-import { defineTheme, randomAvatar, svg, tile, eyes, hands, blush, STAR, scatter } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, eyes, hands, blush, STAR, scatter, isSad } from './kit.js';
 import { tone, arp, meow } from '../sound.js';
 
 const HEAD = 'M9 27 Q8 12 12 5 Q20 8 26 15 Q32 13.5 38 15 Q44 8 52 5 Q56 12 55 27 Q59 34 57 42 Q53 57 32 57 Q11 57 7 42 Q5 34 9 27Z';
@@ -16,7 +16,7 @@ export default defineTheme({
     <path d="M13.5 10 Q16 17 15 22 L22 16.5Z M50.5 10 Q48 17 49 22 L42 16.5Z" fill="#ffd0dc" opacity=".8"/>
     <ellipse cx="32" cy="47" rx="11" ry="7.5" fill="#fff" opacity=".35"/>${eyes(mood)}
     <path d="M29.6 42.6 q2.4 -1.6 4.8 0 l-2.4 2.6z" fill="#ff6f9a"/>
-    ${mood === 'sad' ? '<path d="M28 48 q4 -3.5 8 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>' : '<path d="M32 45 q-1.6 3.4 -5 2.2 M32 45 q1.6 3.4 5 2.2" stroke="#2a1530" stroke-width="1.7" fill="none" stroke-linecap="round"/>'}${blush()}`),
+    ${isSad(mood) ? '<path d="M28 48 q4 -3.5 8 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>' : '<path d="M32 45 q-1.6 3.4 -5 2.2 M32 45 q1.6 3.4 5 2.2" stroke="#2a1530" stroke-width="1.7" fill="none" stroke-linecap="round"/>'}${blush()}`),
   mascotHands: () => hands('#ff8a3d', '<path d="M23 14v6M30 14v6M37 14v6M67 14v6M74 14v6M81 14v6" stroke="#c4531f" stroke-width="2" stroke-linecap="round"/>'),
   pattern: () => tile(`<g fill="#fff" opacity=".3"><path transform="translate(18 24) rotate(-12 32 32)" d="${HEAD}"/><path transform="translate(150 140) rotate(10 32 32) scale(.85)" d="${HEAD}"/></g><g fill="#ffe27a" opacity=".75">${scatter(`<path d="${STAR}"/>`, [[170, 30, 0.9], [40, 170, 0.6], [225, 225, 0.45], [110, 95, 0.4]])}</g><g fill="#fff" opacity=".5"><circle cx="130" cy="40" r="2"/><circle cx="235" cy="110" r="2.5"/><circle cx="95" cy="230" r="2"/></g>`),
   decor: () => {

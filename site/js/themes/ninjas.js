@@ -1,5 +1,5 @@
 /** Ninjas: cherry blossom, shuriken, gongs and taiko. */
-import { defineTheme, randomAvatar, svg, tile, eyes, hands, scatter, shade } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, eyes, hands, scatter, shade, isSad } from './kit.js';
 import { tone, noise, thump, bell, kalimba } from '../sound.js';
 
 const STAR4 = '<path d="M0 -12 L3 -3 L12 0 L3 3 L0 12 L-3 3 L-12 0 L-3 -3Z"/><circle r="2.4" fill="#fff"/>';
@@ -17,7 +17,7 @@ export default defineTheme({
     light: { bg: '#f5e1e6', card: '#fffafb', ink: '#1d1724', soft: '#57495e', line: '#f6e8ec', field: '#ffffff', btn: '#1d1724', btnInk: '#ffffff', btnSh: '#000000', sun: '#ffb3cf', sunSh: '#c46a8c', accent: '#c4302b' },
     dark: { bg: '#141320', card: '#201e33', ink: '#f7f2ff', soft: '#beb6d6', line: '#34314f', field: '#141320', btn: '#ff5f57', btnInk: '#1a0b0a', btnSh: '#b5302a', sun: '#ffb3cf', sunSh: '#c46a8c', accent: '#ff8fb0' },
   },
-  avatar: (c, mood = 'wide') => svg(`<path d="M52 22 q10 -2 10 ${mood === 'sad' ? 14 : 4} M52 24 q8 4 6 ${mood === 'sad' ? 16 : 10}" stroke="#d6312b" stroke-width="4" fill="none" stroke-linecap="round"/>
+  avatar: (c, mood = 'wide') => svg(`<path d="M52 22 q10 -2 10 ${isSad(mood) ? 14 : 4} M52 24 q8 4 6 ${isSad(mood) ? 16 : 10}" stroke="#d6312b" stroke-width="4" fill="none" stroke-linecap="round"/>
     <ellipse cx="32" cy="36" rx="24" ry="24" fill="${c}"/>
     <rect x="8" y="20" width="48" height="6" rx="3" fill="#d6312b"/>
     <path d="M12 30 h40 q4 0 4 4 v6 q0 4 -4 4 h-40 q-4 0 -4 -4 v-6 q0 -4 4 -4z" fill="#ffe3c4"/>

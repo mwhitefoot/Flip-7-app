@@ -7,19 +7,25 @@ import * as R from '../rules.js';
 import { S, dispatch, editSetup } from '../store.js';
 import { $, esc, toast } from './dom.js';
 import { T, themeCardHTML, openPicker } from './theme.js';
+import { ch, play, charOf } from './anim.js';
 
-let justAdded = -1; // index of the player just added (pop animation)
+let justAdded = -1; // index of the player just added (pops in)
+let justMoved = -1; // index a player just moved up to (hops)
+let leaving = false; // a removal is animating
 
 export function renderSetup() {
   const G = S.game;
-  $('peek').innerHTML = T.mascot();
+  $('peek').innerHTML = ch(T, T.mascotColor, 'wide', 'peek') + T.mascotHands();
   $('themeOpen').innerHTML = themeCardHTML();
   $('themeOpen').setAttribute('aria-label', `Theme: ${T.name}. Change theme`);
   $('plist').innerHTML = G.players.length
-    ? G.players.map((p, i) => `<div class="prow0 ${i === justAdded ? 'new' : ''}">${T.avatar(p.c, 'wide')}<span>${esc(p.n)}${i === 0 ? '<small>deals first</small>' : ''}</span>
+    ? G.players.map((p, i) => `<div class="prow0 ${i === justAdded ? 'new' : ''}">${ch(T, p.c, 'wide', i)}<span>${esc(p.n)}${i === 0 ? '<small>deals first</small>' : ''}</span>
         <button class="mv" data-up="${i}" ${i === 0 ? 'disabled' : ''} aria-label="Move ${esc(p.n)} up">↑</button><button data-rm="${i}" aria-label="Remove ${esc(p.n)}">×</button></div>`).join('')
     : '<div class="empty">No players yet. Add them in the order you sit, so the deal goes round the table.</div>';
+  if (justAdded >= 0) { play(charOf($('plist'), justAdded), 'popIn'); play(charOf($('peek'), 'peek'), 'nod', { delay: 250 }); }
+  if (justMoved >= 0) play(charOf($('plist'), justMoved), 'hop');
   justAdded = -1;
+  justMoved = -1;
   $('targetRow').innerHTML = R.TARGETS.map((t) => `<button data-t="${t}" class="${t === G.target ? 'on' : ''}" role="radio" aria-checked="${t === G.target}">${t}</button>`).join('');
   const n = G.players.length;
   $('startBtn').disabled = n < 2;
@@ -44,8 +50,17 @@ $('addForm').addEventListener('submit', (e) => {
 $('plist').addEventListener('click', (e) => {
   const rm = e.target.closest('[data-rm]');
   const up = e.target.closest('[data-up]');
-  if (rm) { editSetup((g) => g.players.splice(+rm.dataset.rm, 1)); T.sfx.untap(); }
-  else if (up && !up.disabled) { const i = +up.dataset.up; editSetup((g) => g.players.splice(i - 1, 0, g.players.splice(i, 1)[0])); T.sfx.tap(); }
+  if (rm) {
+    // Let the character shrink away first (a fifth of a second), then remove the row.
+    if (leaving) return;
+    const i = +rm.dataset.rm;
+    leaving = true;
+    T.sfx.untap();
+    play(charOf($('plist'), i), 'popOut');
+    setTimeout(() => { leaving = false; editSetup((g) => g.players.splice(i, 1)); renderSetup(); }, 190);
+    return;
+  }
+  if (up && !up.disabled) { const i = +up.dataset.up; editSetup((g) => g.players.splice(i - 1, 0, g.players.splice(i, 1)[0])); justMoved = i - 1; T.sfx.tap(); }
   else return;
   renderSetup();
 });

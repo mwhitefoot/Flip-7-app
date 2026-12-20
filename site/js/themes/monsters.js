@@ -1,5 +1,5 @@
 /** Monsters: friendly one-eyed monsters, stomps and boings. */
-import { defineTheme, randomAvatar, svg, tile, blush, hands, scatter, shade } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, blush, hands, scatter, shade, isSad, isHappy } from './kit.js';
 import { tone, thump, roar, marimba, arp, bubble } from '../sound.js';
 
 const FOOT = '<ellipse rx="9" ry="12"/><circle cx="-7" cy="-13" r="3.4"/><circle cx="0" cy="-15" r="3.4"/><circle cx="7" cy="-13" r="3.4"/>';
@@ -7,11 +7,14 @@ const boing = (at = 0, f = 180, vol = 0.14) => { tone(f, f * 3, 0.16, 'triangle'
 /** Two mismatched eyes, one big and one small, for each mood. */
 const eye = (x, y, r, mood) => {
   const base = `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/>`;
-  if (mood === 'happy') return base + `<path d="M${x - r * 0.65} ${y + 2} q${r * 0.65} ${-r * 0.75} ${r * 1.3} 0" stroke="#2a1530" stroke-width="${r > 8 ? 3 : 2.4}" fill="none" stroke-linecap="round"/>`;
-  if (mood === 'sad') return base + `<path d="M${x - r} ${y - 1} q${r} ${-r * 0.7} ${r * 2} 0 v${-r} h${-r * 2}z" fill="#9aa0b4"/><circle cx="${x}" cy="${y + r * 0.3}" r="${r * 0.45}" fill="#2a1530"/>`;
+  if (mood === 'angry') return base + `<path d="M${x - r} ${y - r * 0.9} L${x + r} ${y - r * 0.2}" stroke="#2a1530" stroke-width="3.4" stroke-linecap="round"/><circle cx="${x}" cy="${y + r * 0.2}" r="${r * 0.45}" fill="#2a1530"/>`;
+  if (isHappy(mood)) return base + `<path d="M${x - r * 0.65} ${y + 2} q${r * 0.65} ${-r * 0.75} ${r * 1.3} 0" stroke="#2a1530" stroke-width="${r > 8 ? 3 : 2.4}" fill="none" stroke-linecap="round"/>`;
+  if (isSad(mood)) return base + `<path d="M${x - r} ${y - 1} q${r} ${-r * 0.7} ${r * 2} 0 v${-r} h${-r * 2}z" fill="#9aa0b4"/><circle cx="${x}" cy="${y + r * 0.3}" r="${r * 0.45}" fill="#2a1530"/>`;
   return base + `<circle cx="${x + r * 0.1}" cy="${y + r * 0.1}" r="${r * 0.58}" fill="#2a1530"/><circle cx="${x - r * 0.15}" cy="${y - r * 0.2}" r="${r * 0.2}" fill="#fff"/>`;
 };
-const bigEye = (mood) => eye(23, 31, 10, mood) + eye(44, 33, 6.5, mood);
+const bigEye = (mood) => eye(23, 31, 10, mood) + (mood === 'angry'
+  ? '<circle cx="44" cy="33" r="6.5" fill="#fff"/><path d="M50 27 L38 31" stroke="#2a1530" stroke-width="2.6" stroke-linecap="round"/><circle cx="44" cy="34.5" r="3" fill="#2a1530"/>'
+  : eye(44, 33, 6.5, mood));
 
 export default defineTheme({
   id: 'monsters', name: 'Monsters', blurb: 'Friendly and fuzzy', group: 'Fantasy',
@@ -26,7 +29,7 @@ export default defineTheme({
     <path d="M20 15 q3 -6 6 0 q3 -6 6 0 q3 -6 6 0 q3 -6 6 0" fill="${c}"/>
     <path d="M8 40 l-4 3 5 1 -4 4 5 0 M56 40 l4 3 -5 1 4 4 -5 0" stroke="${c}" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="14" cy="52" r="2" fill="${shade(c, -0.2)}"/><circle cx="52" cy="50" r="2.6" fill="${shade(c, -0.2)}"/>
     ${bigEye(mood)}
-    ${mood === 'sad' ? '<path d="M22 52 q10 -7 20 0" stroke="#2a1530" stroke-width="2.4" fill="none" stroke-linecap="round"/>' : '<path d="M20 46 q12 10 24 0z" fill="#2a1530"/><path d="M24 47 l2.5 4 2.5 -4z M35 47 l2.5 4 2.5 -4z" fill="#fff"/>'}
+    ${mood === 'laugh' ? '<path d="M18 45 q14 15 28 0z" fill="#2a1530"/><path d="M22 46 l2.5 4 2.5 -4z M39 46 l2.5 4 2.5 -4z" fill="#fff"/><path d="M26 53 q6 -3 12 0 q-6 4 -12 0z" fill="#ff7f9a"/>' : isSad(mood) ? '<path d="M22 52 q10 -7 20 0" stroke="#2a1530" stroke-width="2.4" fill="none" stroke-linecap="round"/>' : '<path d="M20 46 q12 10 24 0z" fill="#2a1530"/><path d="M24 47 l2.5 4 2.5 -4z M35 47 l2.5 4 2.5 -4z" fill="#fff"/>'}
     ${blush(46, 13, 51)}`),
   mascotHands: () => hands('#3fc4b4', '<g fill="#fff4d6"><path d="M18 6 l3 -6 3 6z M28 4 l3 -6 3 6z M38 6 l3 -6 3 6z M62 6 l3 -6 3 6z M72 4 l3 -6 3 6z M82 6 l3 -6 3 6z"/></g>'),
   finish: (on) => svg(`<circle cx="12" cy="12" r="9" fill="#fff" stroke="#21153a" stroke-width="1.4"/><circle cx="12" cy="12" r="${on ? 5 : 3}" fill="${on ? '#5a2ec2' : '#c9c1dc'}"/>`, 'finish', '0 0 24 24'),

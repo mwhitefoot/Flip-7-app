@@ -1,5 +1,5 @@
 /** Axolotl: smiles, gills and pond bubbles. */
-import { defineTheme, svg, tile, pick, eyes, blush, hands, scatter } from './kit.js';
+import { defineTheme, svg, tile, pick, eyes, blush, hands, scatter, isSad } from './kit.js';
 import { tone, bubble, squeak, kalimba } from '../sound.js';
 
 const RING = '<circle r="5" fill="none" stroke="#fff" stroke-width="1.6"/>';
@@ -17,7 +17,7 @@ export default defineTheme({
   },
   avatar: (c, mood = 'wide') => svg(`${gills(c)}<ellipse cx="32" cy="38" rx="22" ry="18" fill="${c}"/><ellipse cx="32" cy="47" rx="14" ry="6.5" fill="#fff" opacity=".3"/>
     <circle cx="40" cy="24" r="1.8" fill="#fff" opacity=".4"/><circle cx="24" cy="25" r="1.3" fill="#fff" opacity=".4"/>
-    ${eyes(mood, 0)}${mood === 'sad' ? '<path d="M24 48 q8 -4 16 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>' : '<path d="M20 44 q12 7 24 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>'}${blush(43, 14, 50)}`),
+    ${eyes(mood, 0)}${isSad(mood) ? '<path d="M24 48 q8 -4 16 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>' : '<path d="M20 44 q12 7 24 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>'}${blush(43, 14, 50)}`),
   mascotHands: () => hands('#ff9cc8', '<g fill="#fff" opacity=".6"><circle cx="24" cy="18" r="2"/><circle cx="30" cy="20" r="2"/><circle cx="36" cy="18" r="2"/><circle cx="68" cy="18" r="2"/><circle cx="74" cy="20" r="2"/><circle cx="80" cy="18" r="2"/></g>'),
   finish: (on) => svg(`<g transform="translate(12 12)">${PAD.replace('#4caf50', on ? '#4caf50' : '#a8d8a0')}</g><circle cx="12" cy="9" r="3" fill="${on ? '#ff9cc8' : '#f5d0e2'}"/>`, 'finish', '0 0 24 24'),
   pattern: () => tile(`<g opacity=".5">${scatter(RING, [[40, 40], [52, 60, 0.6], [200, 150, 1.2], [214, 126, 0.6], [110, 230, 0.8]])}</g><g opacity=".22">${scatter(PAD, [[160, 50, 1.4, 30], [40, 170, 1.2, -40], [230, 230, 1, 90]])}</g><g fill="#ff9cc8" opacity=".35"><path d="M120 120 c-6 -8 -16 0 -8 8 l8 7 8 -7 c8 -8 -2 -16 -8 -8z"/></g>`),

@@ -1,5 +1,5 @@
 /** Frogs: lily pads, ponds and ribbits. */
-import { defineTheme, randomAvatar, svg, tile, eyes, blush, hands, scatter, shade } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, eyes, blush, hands, scatter, shade, isSad } from './kit.js';
 import { tone, bubble, marimba, noise } from '../sound.js';
 
 const PAD = '<path d="M0 0 L16 -6 A17 17 0 1 0 16 6Z"/>';
@@ -19,7 +19,7 @@ export default defineTheme({
     <ellipse cx="32" cy="49" rx="17" ry="9" fill="${shade(c, 0.55)}"/>
     <circle cx="23" cy="23" r="7.5" fill="#fff"/><circle cx="41" cy="23" r="7.5" fill="#fff"/>
     ${eyes(mood, -13)}
-    ${mood === 'sad' ? '<path d="M20 45 q12 -5 24 0" stroke="#2a1530" stroke-width="2.2" fill="none" stroke-linecap="round"/>' : '<path d="M16 40 q16 12 32 0" stroke="#2a1530" stroke-width="2.2" fill="none" stroke-linecap="round"/>'}
+    ${isSad(mood) ? '<path d="M20 45 q12 -5 24 0" stroke="#2a1530" stroke-width="2.2" fill="none" stroke-linecap="round"/>' : '<path d="M16 40 q16 12 32 0" stroke="#2a1530" stroke-width="2.2" fill="none" stroke-linecap="round"/>'}
     <circle cx="29" cy="34" r="1" fill="#2a1530"/><circle cx="35" cy="34" r="1" fill="#2a1530"/>${blush(40, 13, 51)}`),
   mascotHands: () => hands('#5fbf4a', '<g fill="#3f9a33"><circle cx="20" cy="8" r="3"/><circle cx="30" cy="5" r="3"/><circle cx="40" cy="8" r="3"/><circle cx="64" cy="8" r="3"/><circle cx="74" cy="5" r="3"/><circle cx="84" cy="8" r="3"/></g>'),
   finish: (on) => svg(`<g transform="translate(11 12) scale(.6)" fill="${on ? '#5fbf4a' : '#cfe8cb'}">${PAD}</g>${on ? '<g transform="translate(12 12) scale(.45)">' + LILY + '</g>' : ''}`, 'finish', '0 0 24 24'),

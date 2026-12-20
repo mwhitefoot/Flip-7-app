@@ -1,5 +1,5 @@
 /** Gnomes: toadstools, garden gnomes and a little woodland jig. */
-import { defineTheme, randomAvatar, svg, tile, eyes, mouth, hands, scatter, shade } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, eyes, mouth, hands, scatter, shade, isSad } from './kit.js';
 import { tone, flute, woodblock, bell, kalimba, squeak } from '../sound.js';
 
 const TOAD = '<path d="M-14 0 q0 -14 14 -14 q14 0 14 14z" fill="#e74c3c"/><circle cx="-6" cy="-7" r="2.6" fill="#fff"/><circle cx="5" cy="-9" r="2" fill="#fff"/><circle cx="8" cy="-3" r="1.6" fill="#fff"/><rect x="-4" y="0" width="8" height="10" rx="3" fill="#fff4e0"/>';
@@ -13,7 +13,7 @@ export default defineTheme({
     light: { bg: '#dcefc8', card: '#fcfff6', ink: '#1f2a12', soft: '#4b5c33', line: '#e8f4da', field: '#ffffff', btn: '#b52b2b', btnInk: '#ffffff', btnSh: '#761a1a', sun: '#ffd84d', sunSh: '#b8901c', accent: '#2f6fd1' },
     dark: { bg: '#15200f', card: '#1f2e17', ink: '#f6ffe8', soft: '#bcd1a1', line: '#33482a', field: '#15200f', btn: '#ff6b5a', btnInk: '#1f0e0b', btnSh: '#b23a2c', sun: '#ffd84d', sunSh: '#b8901c', accent: '#7cb6ff' },
   },
-  avatar: (c, mood = 'wide') => svg(`<path d="M32 ${mood === 'sad' ? 6 : 1} Q22 10 12 32 h40 Q42 10 32 ${mood === 'sad' ? 6 : 1}z" fill="${c}"/>
+  avatar: (c, mood = 'wide') => svg(`<path d="M32 ${isSad(mood) ? 6 : 1} Q22 10 12 32 h40 Q42 10 32 ${isSad(mood) ? 6 : 1}z" fill="${c}"/>
     <path d="M14 30 q18 6 36 0" stroke="${shade(c, -0.3)}" stroke-width="3" fill="none"/>
     <ellipse cx="32" cy="38" rx="16" ry="10" fill="#ffd8bf"/>
     <path d="M12 40 q0 22 20 23 q20 -1 20 -23 q-6 6 -20 6 q-14 0 -20 -6z" fill="#fbfbff"/>

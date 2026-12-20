@@ -47,3 +47,14 @@ for (const id of THEME_IDS) {
     assert.notEqual(t.avatar(c, 'wide'), t.avatar(c, 'sad'));
   });
 }
+
+test('every theme draws all five moods, and each mood looks different', async () => {
+  const { MOODS } = await import('../site/js/themes/kit.js');
+  assert.deepEqual(MOODS, ['happy', 'laugh', 'wide', 'sad', 'angry']);
+  for (const id of THEME_IDS) {
+    const t = THEMES[id];
+    const look = Object.fromEntries(MOODS.map((m) => [m, t.avatar(COLORS[1], m)]));
+    for (const m of MOODS) assert.ok(look[m].startsWith('<svg') && balanced(look[m]) && !look[m].includes('undefined'), `${id} ${m}`);
+    assert.equal(new Set(Object.values(look)).size, 5, `${id}: some moods look the same`);
+  }
+});

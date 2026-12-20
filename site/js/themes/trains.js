@@ -1,5 +1,5 @@
 /** Trains: steam engines, tracks and whistles. */
-import { defineTheme, randomAvatar, svg, tile, eyes, blush, hands, scatter, shade } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, eyes, blush, hands, scatter, shade, isSad } from './kit.js';
 import { tone, noise, dingdong, marimba } from '../sound.js';
 
 const TRACK = '<path d="M-30 -6 H30 M-30 6 H30" stroke="#6b5a4a" stroke-width="2.4"/><g stroke="#a0805a" stroke-width="4">' + [-24, -12, 0, 12, 24].map((x) => `<path d="M${x} -10 V10"/>`).join('') + '</g>';
@@ -16,7 +16,7 @@ export default defineTheme({
     light: { bg: '#d8e8d0', card: '#fbfff8', ink: '#16221a', soft: '#455a48', line: '#e6f0e0', field: '#ffffff', btn: '#b5221c', btnInk: '#ffffff', btnSh: '#741512', sun: '#ffcf33', sunSh: '#b8901c', accent: '#2f6fd1' },
     dark: { bg: '#121a1e', card: '#1c282e', ink: '#f2f8f6', soft: '#b4c9c4', line: '#2c3f47', field: '#121a1e', btn: '#ff6a5a', btnInk: '#1a0a08', btnSh: '#b5302a', sun: '#ffcf33', sunSh: '#b8901c', accent: '#7cb6ff' },
   },
-  avatar: (c, mood = 'wide') => svg(`<circle cx="16" cy="${mood === 'sad' ? 10 : 6}" r="${mood === 'sad' ? 3 : 5}" fill="#dfe6ee"/><circle cx="10" cy="${mood === 'sad' ? 6 : 1}" r="${mood === 'sad' ? 2 : 3.6}" fill="#dfe6ee"/>
+  avatar: (c, mood = 'wide') => svg(`<circle cx="16" cy="${isSad(mood) ? 10 : 6}" r="${isSad(mood) ? 3 : 5}" fill="#dfe6ee"/><circle cx="10" cy="${isSad(mood) ? 6 : 1}" r="${isSad(mood) ? 2 : 3.6}" fill="#dfe6ee"/>
     <rect x="12" y="12" width="9" height="12" rx="1" fill="#2b2f36"/><rect x="10" y="10" width="13" height="4" rx="1" fill="#2b2f36"/>
     <rect x="4" y="24" width="34" height="22" rx="10" fill="${c}"/><rect x="2" y="34" width="4" height="8" rx="1" fill="#2b2f36"/>
     <rect x="34" y="12" width="26" height="34" rx="4" fill="${shade(c, -0.2)}"/><path d="M32 12 h30" stroke="#2b2f36" stroke-width="4" stroke-linecap="round"/>

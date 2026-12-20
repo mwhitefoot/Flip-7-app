@@ -1,5 +1,5 @@
 /** Castles: knights, banners and fanfare. */
-import { defineTheme, randomAvatar, svg, tile, pick, eyes, blush, STAR } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, pick, eyes, blush, STAR, isSad } from './kit.js';
 import { tone, brass, bell, noise } from '../sound.js';
 const smile = (y = 45) => `<path d="M28 ${y} q4 4 8 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>`;
 const frown = (y = 47) => `<path d="M28 ${y} q4 -3.5 8 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>`;
@@ -18,7 +18,7 @@ export default defineTheme({
     <rect x="15" y="24" width="34" height="27" rx="11" fill="#ffe3c4"/>
     <path d="M15 31 h34" stroke="${c}" stroke-width="4"/>
     <circle cx="12" cy="46" r="2" fill="#fff" opacity=".5"/><circle cx="52" cy="46" r="2" fill="#fff" opacity=".5"/>
-    ${eyes(mood, 4)}${mood === 'sad' ? frown(50) : smile(47)}${blush(46)}`),
+    ${eyes(mood, 4)}${isSad(mood) ? frown(50) : smile(47)}${blush(46)}`),
   mascotHands: () => svg('<rect x="16" y="4" width="28" height="20" rx="8" fill="#b9c2d0"/><rect x="60" y="4" width="28" height="20" rx="8" fill="#b9c2d0"/><path d="M22 8v12M30 8v12M38 8v12M66 8v12M74 8v12M82 8v12" stroke="#8a93a3" stroke-width="2"/>', 'paws', '0 0 104 30'),
   finish: (done) => svg(`<path d="M5 2 v21" stroke="#5b3a29" stroke-width="2.2" stroke-linecap="round"/><path d="M6 3 h14 l-4 4.5 4 4.5 h-14z" fill="${done ? '#d4a017' : '#c94a4a'}"/>`, 'finish', '0 0 24 24'),
   trophy: svg('<path d="M4 34 L7 8 L18 20 L30 2 L42 20 L53 8 L56 34Z" fill="#e3b23c" stroke="#5a2a14" stroke-width="2.5" stroke-linejoin="round"/><circle cx="30" cy="26" r="4" fill="#c2263a"/><circle cx="15" cy="28" r="2.6" fill="#2f6fd6"/><circle cx="45" cy="28" r="2.6" fill="#2f6fd6"/><path d="M4 34 h52" stroke="#5a2a14" stroke-width="3"/>', 'trophy', '0 0 60 40'),

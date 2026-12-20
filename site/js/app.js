@@ -19,7 +19,8 @@ import { initFx, burst } from './fx.js';
 import { $, show, hide, isOpen, OVERLAYS, toast, confirmBox } from './ui/dom.js';
 import { T, applyTheme, onThemeChange, openPicker } from './ui/theme.js';
 import { renderSetup } from './ui/setup.js';
-import { renderBoard } from './ui/board.js';
+import { renderBoard, reactToRound } from './ui/board.js';
+import { syncAnimPref } from './ui/anim.js';
 import { openSheet, closeSheet, renderSheet, checkDraft } from './ui/sheet.js';
 import { celebrate, closeWin, rematch } from './ui/win.js';
 import { openSettings, renderSettings, onSettingsChange, setSound } from './ui/settings.js';
@@ -49,13 +50,14 @@ subscribe(({ prev, game }) => {
   if (prev.done && !game.done) closeWin();
   if (game.rounds.length > prev.rounds.length) {
     T.sfx.chime();
+    reactToRound(game);
     if (game.rounds.at(-1).some(R.isFlip7)) burst(120, T);
     if (R.winnerIndex(game) === -2) toast('Tied at the top. Play another round!');
   }
 });
 onThemeChange(render);
 onSettingsChange((wiped) => {
-  if (wiped) { applyTheme(S.prefs.skin); setMuted(S.prefs.mute); closeWin(); }
+  if (wiped) { applyTheme(S.prefs.skin); setMuted(S.prefs.mute); syncAnimPref(); closeWin(); }
   render();
 });
 
@@ -110,6 +112,7 @@ function start() {
   initFx($('fx'));
   load((id) => !!THEMES[id]);
   applyTheme(S.prefs.skin);
+  syncAnimPref();
   setMuted(S.prefs.mute);
   render();
   renderSettings();

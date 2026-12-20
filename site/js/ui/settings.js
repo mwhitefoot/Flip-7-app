@@ -6,6 +6,7 @@ import { S, setPref, wipe } from '../store.js';
 import { setMuted, audioStatus, unlockAudio } from '../sound.js';
 import { $, show, hide, confirmBox, toast, infoBox } from './dom.js';
 import { T, themeCardHTML, openPicker } from './theme.js';
+import { syncAnimPref } from './anim.js';
 import { ODDS_HELP } from './sheet.js';
 
 let afterChange = () => {};
@@ -25,6 +26,10 @@ export function renderSettings() {
   sw('sSound', !S.prefs.mute);
   sw('sOdds', S.prefs.odds);
   sw('sTrack', S.prefs.track);
+  sw('sAnim', S.prefs.anim);
+  $('animNote').textContent = matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? "Your phone's reduce-motion setting is on, so characters keep still. Their faces still change."
+    : 'Characters hop, laugh, sulk and dance as the game goes. Their faces still change when this is off.';
   $('trackRow').classList.toggle('dim', !S.prefs.odds);
   $('sTrack').disabled = !S.prefs.odds;
   $('sThemeBtn').innerHTML = themeCardHTML();
@@ -55,6 +60,13 @@ $('sOdds').addEventListener('click', () => {
   toast(S.prefs.odds ? 'Odds helper on' : 'Odds helper off');
 });
 $('sTrack').addEventListener('click', () => { setPref('track', !S.prefs.track); renderSettings(); afterChange(); });
+$('sAnim').addEventListener('click', () => {
+  setPref('anim', !S.prefs.anim);
+  syncAnimPref();
+  renderSettings();
+  afterChange();
+  toast(S.prefs.anim ? 'Characters will move' : 'Characters keep still');
+});
 $('sOddsHelp').addEventListener('click', () => infoBox('How the odds work', ODDS_HELP));
 $('sThemeBtn').addEventListener('click', () => { hide('settings'); openPicker(); });
 $('sWipe').addEventListener('click', () => confirmBox('Clear everything?', 'This removes all players, scores and settings saved by this app on this phone. It can’t be undone.', 'Clear everything', () => {

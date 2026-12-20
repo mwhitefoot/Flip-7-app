@@ -241,7 +241,8 @@ td.note{text-align:left;padding:18px;position:static}
 .pv{margin:0 16px;border-radius:24px;padding:14px;background:linear-gradient(90deg,transparent 0 88px,color-mix(in srgb,var(--bg) 86%,transparent) 106px 88%,color-mix(in srgb,var(--bg) 40%,transparent) 100%),var(--pvpat) 0 0/200px 200px,var(--bg);color:var(--ink);display:grid;grid-template-columns:88px minmax(0,1fr);gap:4px 14px;align-items:center}
 .pv .hero .av{width:88px;height:88px;animation:pop .35s}
 .pv .moods{display:flex;gap:4px;justify-content:center;margin-top:4px}
-.pv .moods .av{width:26px;height:26px}
+.pv .moods{gap:2px}
+.pv .moods .av{width:21px;height:21px}
 .pv h3{font:var(--fhw) 26px var(--fh);line-height:1.05}
 .pv .grp{display:inline-block;font:800 12px var(--fb);background:var(--card);color:var(--ink);border-radius:99px;padding:2px 9px;margin-top:4px}
 .pv p{margin:6px 0 0;font-size:14px;line-height:1.35}
@@ -365,6 +366,15 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:12px 20px;border-radius:99px;font-weight:900;z-index:50;animation:pop .3s;max-width:90vw;text-align:center}
 @keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1)}}
 .toast{animation-name:popT}@keyframes popT{from{transform:translateX(-50%) scale(.6);opacity:0}}
+/* Characters: idle life. A slow breath (the body rises a little and narrows, pivoting on its feet)
+   and a blink every few seconds, each character offset by a random --bd so a row never moves in step.
+   Reactions (anim.js) run on top with the Web Animations API and take over while they play. */
+.ch{transform-origin:50% 88%}
+.ptop .ch,.prow0 .ch,.who .mid .ch,.wav .ch,.podium .ch,.logo .ch,.peek .ch,.pv .hero .ch{animation:breathe 3.4s ease-in-out infinite;animation-delay:var(--bd,0s)}
+@keyframes breathe{0%,100%{transform:none}50%{transform:translateY(-1.5%) scale(.985,1.025)}}
+.ch .bl{transform-box:fill-box;transform-origin:50% 50%;animation:blink 5.3s infinite;animation-delay:var(--bd,0s)}
+@keyframes blink{0%,95%,100%{transform:none}97%{transform:scaleY(.12)}}
+html[data-anim=off] .ch,html[data-anim=off] .ch .bl{animation:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* 11. Wide display fonts (Cinzel, Orbitron) need a little less size ---------- */

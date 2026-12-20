@@ -1,5 +1,5 @@
 /** Fairies: flower crowns, wings and sparkle. */
-import { defineTheme, randomAvatar, svg, tile, face, hands, scatter, shade, STAR } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, face, hands, scatter, shade, STAR, isSad } from './kit.js';
 import { tone, bell, harp, arp, kalimba } from '../sound.js';
 
 const PETAL = '<g><ellipse cx="0" cy="-6" rx="3.5" ry="6"/><ellipse cx="6" cy="0" rx="6" ry="3.5"/><ellipse cx="0" cy="6" rx="3.5" ry="6"/><ellipse cx="-6" cy="0" rx="6" ry="3.5"/></g>';
@@ -19,7 +19,7 @@ export default defineTheme({
     <ellipse cx="25" cy="26" rx="6" ry="3" fill="#fff" opacity=".35" transform="rotate(-20 25 26)"/>
     <g fill="#ff8fc7">${scatter('<circle r="3.4"/>', [[18, 20], [46, 20]])}</g><g fill="#ffe066">${scatter('<circle r="3.4"/>', [[25, 16], [39, 16]])}</g><circle cx="32" cy="14.5" r="3.8" fill="#8fe3a8"/>
     ${face(mood, { dy: 1, mouthY: 47, blushY: 44 })}
-    ${mood === 'sad' ? '' : `<path transform="translate(51 4) scale(.42)" d="${STAR}" fill="#ffe066"/>`}`),
+    ${isSad(mood) ? '' : `<path transform="translate(51 4) scale(.42)" d="${STAR}" fill="#ffe066"/>`}`),
   mascotHands: () => hands('#c38bff'),
   finish: (on) => svg(`<g transform="translate(12 12)" fill="${on ? '#ff8fc7' : '#e8d4ef'}">${PETAL}</g><circle cx="12" cy="12" r="2.6" fill="${on ? '#ffe066' : '#f5eef7'}"/>`, 'finish', '0 0 24 24'),
   trophy: svg(`<path d="M30 38 L30 14" stroke="#c38bff" stroke-width="3"/><path transform="translate(17 0) scale(1.1)" d="${STAR}" fill="#ffe066" stroke="#2d1236" stroke-width="1.5"/>`, 'trophy', '0 0 60 40'),

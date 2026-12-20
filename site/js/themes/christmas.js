@@ -1,5 +1,5 @@
 /** Christmas: snowmen, sleigh bells and presents. */
-import { defineTheme, randomAvatar, svg, tile, pick, eyes, blush, hands, scatter, STAR } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, pick, eyes, blush, hands, scatter, STAR, isSad } from './kit.js';
 import { tone, bell, jingle, thump, arp } from '../sound.js';
 
 const SNOW = '<path d="M0 -8V8M-7 -4L7 4M-7 4L7 -4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>';
@@ -21,7 +21,7 @@ export default defineTheme({
     <path d="M12 27 Q14 5 36 5 Q51 7 53 27Z" fill="${c}"/><path d="M38 6 q10 -2 13 6" stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none"/>
     <circle cx="51" cy="12" r="5" fill="#fff"/><rect x="9" y="22" width="46" height="9" rx="4.5" fill="#fff"/>
     ${eyes(mood, 2)}<path d="M30 43 l13 2.6 -13 2.6z" fill="#ff8a2a"/>
-    ${mood === 'sad' ? [26, 29, 32, 35, 38].map((x, i) => `<circle cx="${x}" cy="${54 - [0, 1.6, 2.2, 1.6, 0][i]}" r="1.3" fill="#2a1530"/>`).join('') : [26, 29, 32, 35, 38].map((x, i) => `<circle cx="${x}" cy="${51 + [0, 1.6, 2.2, 1.6, 0][i]}" r="1.3" fill="#2a1530"/>`).join('')}${blush(47)}`),
+    ${isSad(mood) ? [26, 29, 32, 35, 38].map((x, i) => `<circle cx="${x}" cy="${54 - [0, 1.6, 2.2, 1.6, 0][i]}" r="1.3" fill="#2a1530"/>`).join('') : [26, 29, 32, 35, 38].map((x, i) => `<circle cx="${x}" cy="${51 + [0, 1.6, 2.2, 1.6, 0][i]}" r="1.3" fill="#2a1530"/>`).join('')}${blush(47)}`),
   mascotHands: () => hands('#d6303a', '<path d="M20 8 v12 M84 8 v12" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'),
   finish: (on) => svg(`<path d="M12 1 L19 13 h-4 l6 8 h-18 l6 -8 h-4z" fill="${on ? '#2e8b57' : '#9cc9b0'}"/><path transform="translate(8.5 -2) scale(.3)" d="${STAR}" fill="#f4c430"/>`, 'finish', '0 0 24 24'),
   pattern: () => tile(`<g opacity=".55">${scatter(SNOW, [[30, 30], [200, 60, 1.2], [120, 150, 0.8], [230, 210], [60, 220, 1.1]])}</g><g opacity=".3">${scatter(TREE, [[150, 40], [40, 120, 1.2], [200, 140, 0.8]])}</g><g fill="#f4c430" opacity=".6">${scatter(`<path d="${STAR}"/>`, [[90, 80, 0.5], [175, 200, 0.4]])}</g>`),

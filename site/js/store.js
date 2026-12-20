@@ -3,7 +3,8 @@
  *
  *   S.game    the game (see rules.js for its shape). Only changes through dispatch(op).
  *   S.prefs   this phone's settings: mute, skin (theme id), odds (show the odds
- *             helper), track (odds count earlier rounds until a reshuffle)
+ *             helper), track (odds count earlier rounds until a reshuffle),
+ *             anim (characters move; faces change either way)
  *   S.draft   the round being scored: { e: Entry[], cur: index|'rev', edit: roundIndex|null, at }
  *
  * Views call dispatch(); subscribers (app.js) re-render and play effects.
@@ -19,7 +20,7 @@ const OLD_KEYS = ['flip7.v3', 'flip7v2', 'flip7'];
 
 export const S = {
   game: R.newGame(),
-  prefs: { mute: false, skin: 'cats', odds: false, track: true },
+  prefs: { mute: false, skin: 'cats', odds: false, track: true, anim: true },
   draft: null,
 };
 
@@ -52,6 +53,7 @@ export function load(isTheme) {
     skin: isTheme(l.skin) ? l.skin : 'cats',
     odds: l.odds === true,
     track: l.track !== false,
+    anim: l.anim !== false,
   };
   const d = l.draft;
   if (d && Array.isArray(d.e) && d.e.length === S.game.players.length && S.game.started) {
@@ -94,6 +96,6 @@ export function resetGame() { S.game = R.newGame(); S.draft = null; save(); }
 export function wipe() {
   for (const k of [STORE_KEY, ...OLD_KEYS]) { try { localStorage.removeItem(k); } catch { /* ignore */ } }
   S.game = R.newGame();
-  S.prefs = { mute: false, skin: 'cats', odds: false, track: true };
+  S.prefs = { mute: false, skin: 'cats', odds: false, track: true, anim: true };
   S.draft = null;
 }

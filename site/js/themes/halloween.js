@@ -1,5 +1,5 @@
 /** Halloween: friendly pumpkins, bats and ghostly "ooo"s. */
-import { defineTheme, randomAvatar, svg, tile, eyes, blush, hands, scatter, STAR } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, eyes, blush, hands, scatter, STAR, isSad } from './kit.js';
 import { tone, brass, noise, warble, squeak, thump } from '../sound.js';
 
 const BAT = '<path d="M0 0 q-6 -6 -14 -2 q4 2 4 6 q4 -3 6 0 q2 -4 4 -4 q2 0 4 4 q2 -3 6 0 q0 -4 4 -6 q-8 -4 -14 2z"/>';
@@ -19,7 +19,7 @@ export default defineTheme({
   avatar: (c, mood = 'wide') => svg(`<path d="M32 15 q1 -8 7 -10" stroke="#5b3a1a" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M36 9 q8 -4 12 2 q-7 3 -12 -2z" fill="#5fb85a"/>
     <ellipse cx="19" cy="39" rx="14" ry="19" fill="${c}"/><ellipse cx="45" cy="39" rx="14" ry="19" fill="${c}"/><ellipse cx="32" cy="38" rx="15" ry="21" fill="${c}"/>
     <path d="M25 19 q-6 20 0 38 M39 19 q6 20 0 38" stroke="#000" stroke-opacity=".18" stroke-width="2" fill="none"/>
-    ${eyes(mood, 0)}${mood === 'sad' ? '<path d="M25 50 q7 -5 14 0" stroke="#2a1530" stroke-width="2.4" fill="none" stroke-linecap="round"/>' : '<path d="M22 45 q10 9 20 0 l-3 1.4 -2 -2 -3 2 -3 -2 -3 2 -2 -2z" fill="#2a1530"/>'}${blush(44, 13, 51)}`),
+    ${eyes(mood, 0)}${isSad(mood) ? '<path d="M25 50 q7 -5 14 0" stroke="#2a1530" stroke-width="2.4" fill="none" stroke-linecap="round"/>' : '<path d="M22 45 q10 9 20 0 l-3 1.4 -2 -2 -3 2 -3 -2 -3 2 -2 -2z" fill="#2a1530"/>'}${blush(44, 13, 51)}`),
   mascotHands: () => hands('#5a2d82'),
   finish: (on) => svg(`<path d="M12 2 a10 10 0 1 0 8 15 a8 8 0 1 1 -8 -15z" fill="${on ? '#ffd84d' : '#6b5a80'}"/>`, 'finish', '0 0 24 24'),
   trophy: svg('<path d="M6 36 L30 2 L54 36z" fill="#3a2352" stroke="#b6f03b" stroke-width="2.5" stroke-linejoin="round"/><path d="M2 36 h56" stroke="#3a2352" stroke-width="6" stroke-linecap="round"/><path d="M22 28 h16" stroke="#b6f03b" stroke-width="4"/>', 'trophy', '0 0 60 40'),

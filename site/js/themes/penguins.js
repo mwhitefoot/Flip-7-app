@@ -1,5 +1,5 @@
 /** Penguins: ice floes, fish and honks. */
-import { defineTheme, randomAvatar, svg, tile, eyes, blush, hands, scatter, shade } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, eyes, blush, hands, scatter, shade, isSad } from './kit.js';
 import { tone, noise, bell, kalimba, arp } from '../sound.js';
 
 const FISH = '<path d="M-12 0 q10 -9 20 0 q-10 9 -20 0z M8 0 l7 -6 v12z"/>';
@@ -17,10 +17,10 @@ export default defineTheme({
   },
   avatar: (c, mood = 'wide') => svg(`<ellipse cx="22" cy="60" rx="7" ry="3.5" fill="#ff9f1c"/><ellipse cx="42" cy="60" rx="7" ry="3.5" fill="#ff9f1c"/>
     <ellipse cx="32" cy="35" rx="25" ry="25" fill="${c}"/>
-    <path d="M10 38 q-5 ${mood === 'sad' ? 10 : 4} -3 ${mood === 'sad' ? 16 : 12} q6 -2 7 -10z M54 38 q5 ${mood === 'sad' ? 10 : 4} 3 ${mood === 'sad' ? 16 : 12} q-6 -2 -7 -10z" fill="${shade(c, -0.3)}"/>
+    <path d="M10 38 q-5 ${isSad(mood) ? 10 : 4} -3 ${isSad(mood) ? 16 : 12} q6 -2 7 -10z M54 38 q5 ${isSad(mood) ? 10 : 4} 3 ${isSad(mood) ? 16 : 12} q-6 -2 -7 -10z" fill="${shade(c, -0.3)}"/>
     <path d="M32 18 c-11 0 -17 7 -17 17 q0 18 17 23 q17 -5 17 -23 c0 -10 -6 -17 -17 -17z" fill="#fff"/>
     <path d="M24 14 q8 -10 16 0" stroke="${shade(c, -0.3)}" stroke-width="3" fill="none" stroke-linecap="round"/>
-    ${eyes(mood, -1)}<path d="M27 42 q5 ${mood === 'sad' ? 3 : 7} 10 0 q-5 -3 -10 0z" fill="#ff9f1c" stroke="#d97a0c" stroke-width="1"/>${blush(44, 19, 45)}`),
+    ${eyes(mood, -1)}<path d="M27 42 q5 ${isSad(mood) ? 3 : 7} 10 0 q-5 -3 -10 0z" fill="#ff9f1c" stroke="#d97a0c" stroke-width="1"/>${blush(44, 19, 45)}`),
   mascotHands: () => hands('#2f3e5c'),
   finish: (on) => svg(`<g transform="translate(13 12)" fill="${on ? '#ffb547' : '#bcd7e8'}">${FISH}</g>`, 'finish', '0 0 24 24'),
   trophy: svg('<path d="M6 36 L16 10 L30 2 L44 10 L54 36Z" fill="#e8f6ff" stroke="#14263b" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 10 L30 18 L44 10" stroke="#7cc6ff" stroke-width="2" fill="none"/><g transform="translate(30 28)" fill="#ffb547">' + FISH + '</g>', 'trophy', '0 0 60 40'),

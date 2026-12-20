@@ -1,5 +1,5 @@
 /** Dogs: puppies, bones and woofs. */
-import { defineTheme, randomAvatar, svg, tile, eyes, mouth, blush, hands, scatter, shade } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, eyes, mouth, blush, hands, scatter, shade, isSad, isHappy } from './kit.js';
 import { tone, noise, arp, marimba, squeak, woodblock } from '../sound.js';
 
 const BONE = '<path d="M-13 -3 h26 v6 h-26z"/><circle cx="-13" cy="-3.5" r="4.2"/><circle cx="-13" cy="3.5" r="4.2"/><circle cx="13" cy="-3.5" r="4.2"/><circle cx="13" cy="3.5" r="4.2"/>';
@@ -17,13 +17,13 @@ export default defineTheme({
   },
   avatar: (c, mood = 'wide') => {
     const ear = shade(c, -0.35);
-    const droop = mood === 'sad' ? 8 : 0;
+    const droop = isSad(mood) ? 8 : 0;
     return svg(`<path d="M15 16 q-13 2 -11 ${24 + droop} q2 7 9 3 q5 -12 6 -25z M49 16 q13 2 11 ${24 + droop} q-2 7 -9 3 q-5 -12 -6 -25z" fill="${ear}"/>
     <ellipse cx="32" cy="36" rx="21" ry="21" fill="${c}"/>
     <ellipse cx="41" cy="33" rx="7.5" ry="7" fill="${ear}" opacity=".55"/>
     <ellipse cx="32" cy="46" rx="11" ry="8" fill="#fff" opacity=".85"/>
     ${eyes(mood, -2)}<ellipse cx="32" cy="41.5" rx="4" ry="2.8" fill="#2a1530"/>
-    ${mood === 'sad' ? mouth('sad', 47) : `<path d="M27 46 q2.5 3 5 0 q2.5 3 5 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>${mood === 'happy' ? '<path d="M30 48 q2 7 4 0z" fill="#ff7f9a"/>' : ''}`}
+    ${isSad(mood) ? mouth('sad', 47) : `<path d="M27 46 q2.5 3 5 0 q2.5 3 5 0" stroke="#2a1530" stroke-width="2" fill="none" stroke-linecap="round"/>${isHappy(mood) ? '<path d="M30 48 q2 7 4 0z" fill="#ff7f9a"/>' : ''}`}
     ${blush(44, 16, 48)}`);
   },
   mascotHands: () => hands('#c98a4b', '<g fill="#8a5a2e"><circle cx="24" cy="11" r="2.6"/><circle cx="30" cy="9" r="2.6"/><circle cx="36" cy="11" r="2.6"/><circle cx="68" cy="11" r="2.6"/><circle cx="74" cy="9" r="2.6"/><circle cx="80" cy="11" r="2.6"/></g>'),

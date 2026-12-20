@@ -1,5 +1,5 @@
 /** Owls: moonlit woods and hoots. Night only. */
-import { defineTheme, randomAvatar, svg, tile, eyes, hands, scatter, shade } from './kit.js';
+import { defineTheme, randomAvatar, svg, tile, eyes, hands, scatter, shade, isSad } from './kit.js';
 import { tone, warble, harp, bell, noise } from '../sound.js';
 
 const LEAF = '<path d="M0 0 q8 -12 18 -6 q-6 12 -18 6z"/>';
@@ -14,7 +14,7 @@ export default defineTheme({
     <ellipse cx="32" cy="38" rx="25" ry="23" fill="${c}"/>
     <path d="M22 50 l3 3 3 -3 M30 54 l3 3 3 -3 M38 50 l3 3 3 -3" stroke="${shade(c, 0.45)}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
     <circle cx="22.5" cy="35" r="10" fill="${shade(c, 0.7)}"/><circle cx="41.5" cy="35" r="10" fill="${shade(c, 0.7)}"/>
-    ${mood === 'sad' ? `<path d="M13 26 l10 4 M51 26 l-10 4" stroke="${shade(c, -0.4)}" stroke-width="3" stroke-linecap="round"/>` : ''}
+    ${isSad(mood) ? `<path d="M13 26 l10 4 M51 26 l-10 4" stroke="${shade(c, -0.4)}" stroke-width="3" stroke-linecap="round"/>` : ''}
     ${eyes(mood, -1)}<path d="M29 41 l3 6 3 -6z" fill="#ffb547" stroke="#c47a10" stroke-width="1"/>`),
   mascotHands: () => hands('#7a5230', '<path d="M22 16 l3 6 M30 16 v7 M38 16 l-3 6 M66 16 l3 6 M74 16 v7 M82 16 l-3 6" stroke="#ffb547" stroke-width="2.5" stroke-linecap="round"/>'),
   finish: (on) => svg(`<circle cx="12" cy="12" r="9" fill="${on ? '#ffcf5c' : '#4a5584'}"/><circle cx="16" cy="9" r="8" fill="${on ? 'none' : '#1f2745'}"/>`, 'finish', '0 0 24 24'),
