@@ -21,11 +21,48 @@ import underwater from './underwater.js';
 import cars from './cars.js';
 import planes from './planes.js';
 import future from './future.js';
+import dogs from './dogs.js';
+import penguins from './penguins.js';
+import bees from './bees.js';
+import frogs from './frogs.js';
+import owls from './owls.js';
+import pirates from './pirates.js';
+import gnomes from './gnomes.js';
+import fairies from './fairies.js';
+import ninjas from './ninjas.js';
+import monsters from './monsters.js';
+import valentines from './valentines.js';
+import fireworks from './fireworks.js';
+import beach from './beach.js';
+import snowday from './snowday.js';
+import lunar from './lunar.js';
+import egypt from './egypt.js';
+import wildwest from './wildwest.js';
+import safari from './safari.js';
+import camping from './camping.js';
+import volcano from './volcano.js';
+import trains from './trains.js';
+import diggers from './diggers.js';
+import fireengines from './fireengines.js';
+import submarines from './submarines.js';
+import arcade from './arcade.js';
+import birthday from './birthday.js';
+import sweets from './sweets.js';
+import disco from './disco.js';
+import rockband from './rockband.js';
+import football from './football.js';
 
 export { GROUPS, TOKEN_KEYS } from './kit.js';
 
-/** Picker order: grouped, most popular first within each group. */
-const LIST = [cats, redpanda, axolotl, dinosaurs, unicorns, dragons, castles, christmas, easter, halloween, space, underwater, cars, planes, future];
+/** Picker order: grouped (the picker groups by theme.group), the original themes first within each group. */
+const LIST = [
+  cats, redpanda, axolotl, dinosaurs, dogs, penguins, bees, frogs,
+  owls, unicorns, dragons, castles, pirates, gnomes, fairies, ninjas,
+  monsters, christmas, easter, halloween, valentines, fireworks, beach, snowday,
+  lunar, space, underwater, egypt, wildwest, safari, camping, volcano,
+  cars, planes, future, trains, diggers, fireengines, submarines, arcade,
+  birthday, sweets, disco, rockband, football,
+];
 
 export const THEMES = Object.fromEntries(LIST.map((t) => [t.id, t]));
 export const THEME_IDS = LIST.map((t) => t.id);
@@ -46,7 +83,8 @@ export function paletteOf(t, prefersDark) {
 export function tokenStyle(t, prefersDark) {
   const { mode, p } = paletteOf(t, prefersDark);
   const f = t.font;
-  const fam = (name) => `${name},${name === 'Cinzel' ? 'Georgia,serif' : name === 'Orbitron' ? '"Segoe UI",system-ui,sans-serif' : '"Arial Rounded MT Bold",system-ui,sans-serif'}`;
+  const FALLBACK = { Cinzel: 'Georgia,serif', Rye: 'Georgia,serif', Orbitron: '"Segoe UI",system-ui,sans-serif', 'Press Start 2P': '"Courier New",monospace', Pacifico: '"Brush Script MT",cursive' };
+  const fam = (name) => `${name.includes(' ') ? `"${name}"` : name},${FALLBACK[name] || '"Arial Rounded MT Bold",system-ui,sans-serif'}`;
   return [
     `color-scheme:${mode}`,
     ...Object.entries(p).map(([k, v]) => `--${k}:${v}`),

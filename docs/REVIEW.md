@@ -1,5 +1,56 @@
 # Review log
 
+## Version 6.0 (December 2026): 30 new themes (45 in all)
+
+**What changed**
+- **30 new themes,** five in each group, and a new **Fun** group:
+  - **Animals:** Dogs, Penguins, Bees, Frogs, Owls
+  - **Fantasy:** Pirates, Gnomes, Fairies, Ninjas, Monsters
+  - **Seasons:** Valentine's, Fireworks, Beach, Snow day, Lunar New Year
+  - **Explore:** Ancient Egypt, Wild West, Safari, Camping, Volcano
+  - **Machines:** Trains, Diggers, Fire engines, Submarines, Arcade
+  - **Fun:** Birthday, Sweets, Disco, Rock band, Football
+- Each one has its own character in three moods, palette (most with a dark version), background pattern, winner backdrop, flyers, confetti, progress icon, trophy, wording and seven sounds.
+- **Three new fonts** for headings, all self-hosted under the SIL Open Font Licence: Press Start 2P (Arcade), Rye (Wild West) and Pacifico (Valentine's). The browser only downloads a font when a theme that uses it is on screen.
+- **New shared pieces:** `kit.shade()` for darker and lighter tones of a player's colour, and a music-note confetti shape.
+- **Picker readability:** the theme cards, the preview and the setup theme card now fade the background pattern behind the text. Some of the new patterns are busier, and without the fade a balloon or a pitch line could sit behind a word.
+
+### CTO review
+
+**Structure.** Nothing structural had to change to go from 15 to 45 themes, which is the test of the v4 theme kit. Each theme is one file of about 50 lines that calls `defineTheme`. The contract test checks every field, and the contrast test checks every palette. All 30 passed the contrast rules first time.
+
+**Size.** The theme code is about 230 KB, or 60 KB compressed. It's all loaded at start-up because the picker needs every preview. That's fine on a phone today. Loading themes on demand would be the next step if the count doubles again.
+
+**Sound.** All 315 sounds (45 themes × 7) were rendered and measured. The first run found 10 taps too quiet to hear on a phone, mostly short noise clicks (snow crunch, twig snap, party popper). Each now has a short tone under it, and all pass. The run was repeated three times because some sounds use random noise.
+
+**Originality.** Every character is original and none uses a brand, a club or a real person.
+- The first Monsters draft (a green, round, one-eyed monster with little horns) was too close to a well-known film character. It was redrawn with two mismatched eyes and a teal default.
+- The trains have their face in the cab window, not on the front of the engine.
+- Football uses no club colours or crests.
+- Birthday plays an original jingle.
+- Disco's wording avoids song titles.
+
+**Checks**
+
+| Check | Result |
+|---|---|
+| `npm test`: every theme's fields, artwork and moods, contrast in every mode, rules, odds, server | 266 of 266 pass |
+| Sound render of all 315 sounds | First run: 10 taps too quiet. Fixed; 315 of 315 pass on three runs |
+| Contrast and tap-target check on every screen, all 45 themes, light and dark | 0 issues |
+| Full games in Arcade, Wild West, Valentine's, Lunar New Year, Fire engines, Pirates and Ancient Egypt (the new fonts and longest names), plus 12 players on a 360px phone | No errors, no sideways scrolling |
+| Contact sheets of every new theme (characters in three moods and two colours, mascot, pattern, backdrop, flyers, icons) in light and dark | Firework rocket too squat, yeti faces too dark, cupcake stripes crossing faces, guitar unclear, monster too close to a film character. All redrawn |
+| Theme picker with 45 themes in light and dark | Patterns ran behind card text. Fixed with the fade |
+
+### CEO review
+
+**Who it's for.** Families and friends choosing a theme is part of the fun. Going from 15 to 45 gives every child at the table something that's theirs (dogs, diggers, football, unicorns) and gives grown-ups some they'll smile at (disco, rock band, arcade).
+
+**Risk.** More themes means more chance of something looking like someone else's character. That's why each was checked against well-known characters and one was redrawn. The fan-made, unofficial positioning is unchanged.
+
+**Next.** With 45 themes, the chips do most of the work. If it grows further, a "recently used" row at the top of the picker would help more than more groups.
+
+---
+
 ## Version 5.3 (December 2026): odds engine audit and rebuild
 
 **Why.** The figures still didn't feel right in play. This time the engine was tested against full games, not against its own assumptions.

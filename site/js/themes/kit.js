@@ -7,11 +7,12 @@
  *
  * Theme fields (required unless marked optional):
  *   id, name, blurb       picker text (blurb is a few words)
- *   group                 'Animals' | 'Fantasy' | 'Seasons' | 'Explore' | 'Machines'
+ *   group                 'Animals' | 'Fantasy' | 'Seasons' | 'Explore' | 'Machines' | 'Fun'
  *   hear                  one line describing the sounds, shown in the picker
  *   palette               { light?, dark? } colour tokens (see TOKEN_KEYS). Give one
  *                         or both; with both, the theme follows the phone's dark mode
- *   font (optional)       { display: CSS family, weight, wide: true for wide fonts, glow }
+ *   font (optional)       { display: CSS family, weight, heading, headingWeight, wide: true for wide fonts, glow }
+ *                         Families: Fredoka, Nunito, Cinzel, Orbitron, Creepster, Press Start 2P, Rye, Pacifico
  *   mascotColor           the theme's own character colour
  *   avatar(c, mood)       player character in colour c; mood 'happy' | 'sad' | 'wide'
  *   mascotHands(optional) SVG for the paws/hands under the peeking mascot
@@ -25,7 +26,7 @@
  */
 
 export const STAR = 'M12 0l3.5 7.6 8.3 1-6.1 5.7 1.6 8.2L12 18.4 4.7 22.5l1.6-8.2L.2 8.6l8.3-1z';
-export const GROUPS = ['Animals', 'Fantasy', 'Seasons', 'Explore', 'Machines'];
+export const GROUPS = ['Animals', 'Fantasy', 'Seasons', 'Explore', 'Machines', 'Fun'];
 /** Colour tokens every palette must define (they become CSS variables --<key>). */
 export const TOKEN_KEYS = ['bg', 'card', 'ink', 'soft', 'line', 'field', 'btn', 'btnInk', 'btnSh', 'sun', 'sunSh', 'accent'];
 
@@ -34,6 +35,12 @@ export const svg = (body, cls = 'av', vb = '0 0 64 64') => `<svg class="${cls}" 
 /** A 260x260 background tile as a CSS url(). */
 export const tile = (body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260">${body}</svg>`)}")`;
 export const pick = (a) => a[Math.floor(Math.random() * a.length)];
+/** Darken (amt < 0) or lighten (amt > 0) a #rrggbb colour, e.g. shade(c, -0.25) for a shadow. */
+export function shade(hex, amt) {
+  const to = amt < 0 ? 0 : 255;
+  const k = Math.abs(amt);
+  return '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k) + to * k).toString(16).padStart(2, '0')).join('');
+}
 /** A flyer that is one of the theme's own characters, in a random colour and happy mood. */
 export const randomAvatar = (theme, colors) => ({ glide: false, svg: theme.avatar(pick(colors), pick(['happy', 'wide'])) });
 /** Repeat a motif at several [x, y, scale, rotate] positions. */

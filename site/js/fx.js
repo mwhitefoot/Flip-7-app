@@ -71,6 +71,7 @@ const SHAPES = {
     g.beginPath(); g.moveTo(0, 0); for (const [cx, cy, x, y] of P) g.quadraticCurveTo(cx * k, cy * k, x * k, y * k); g.fill(); },
   bubble(s) { g.strokeStyle = g.fillStyle; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, s * 0.45, 0, Math.PI * 2); g.stroke(); g.globalAlpha *= 0.7; g.beginPath(); g.arc(-s * 0.15, -s * 0.15, s * 0.1, 0, Math.PI * 2); g.fill(); },
   leaf(s) { g.beginPath(); g.ellipse(0, 0, s * 0.55, s * 0.2, 0, 0, Math.PI * 2); g.fill(); },
+  note(s) { g.beginPath(); g.ellipse(-s * 0.15, s * 0.32, s * 0.24, s * 0.17, -0.4, 0, Math.PI * 2); g.fill(); g.fillRect(s * 0.04, -s * 0.55, s * 0.09, s * 0.85); g.beginPath(); g.moveTo(s * 0.13, -s * 0.55); g.quadraticCurveTo(s * 0.5, -s * 0.4, s * 0.38, -s * 0.05); g.quadraticCurveTo(s * 0.4, -s * 0.3, s * 0.13, -s * 0.32); g.fill(); },
   flame(s) { g.beginPath(); g.moveTo(0, -s * 0.6); g.quadraticCurveTo(s * 0.45, -s * 0.05, s * 0.3, s * 0.3); g.quadraticCurveTo(0, s * 0.6, -s * 0.3, s * 0.3); g.quadraticCurveTo(-s * 0.45, -s * 0.05, 0, -s * 0.6); g.fill(); },
 };
 

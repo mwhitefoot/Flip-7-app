@@ -1,6 +1,6 @@
 # Flip 7 scorekeeper
 
-A scorekeeper for the Flip 7 card game, with 15 themes, from cats and dragons to Christmas and cars. Add players, score each round by tapping the cards each player kept, race to 200, and celebrate the winner.
+A scorekeeper for the Flip 7 card game, with 45 themes, from cats and dragons to pirates, fireworks, arcade pixels and rock bands. Add players, score each round by tapping the cards each player kept, race to 200, and celebrate the winner.
 
 One phone keeps score for the whole table. Everything runs on the phone, and the game is saved on it automatically. Nothing is sent anywhere (see [docs/PRIVACY.md](docs/PRIVACY.md)).
 
@@ -23,27 +23,57 @@ Each theme changes the whole app:
 | Group | Theme | Characters | Sounds |
 |---|---|---|---|
 | Animals | Cats | Cats | Pops, chimes and a chorus of meows |
-| | Red panda | Red pandas | Squeaks, bamboo knocks and a marimba |
-| | Axolotl | Axolotls | Bloops, giggles and a kalimba |
-| | Dinosaurs | Dinos | Stomps, jungle drums and roars |
+|  | Red panda | Red pandas | Squeaks, bamboo knocks and a marimba |
+|  | Axolotl | Axolotls | Bloops, giggles and a kalimba |
+|  | Dinosaurs | Dinos | Stomps, jungle drums and roars |
+|  | Dogs | Puppies | Woofs, happy yips and a bouncy marimba |
+|  | Penguins | Penguins | Honks, splashes, ice bells and a kalimba |
+|  | Bees | Bees | Busy buzzing, honey-drip plinks and a meadow flute |
+|  | Frogs | Frogs | Ribbits, plops and a bubbly marimba |
+|  | Owls | Owls | Soft hoots, rustling leaves, a harp and night bells |
 | Fantasy | Unicorns | Unicorns | Harp runs, twinkling bells and a whinny |
-| | Dragons | Dragons | Fire whooshes, wing beats and an epic fanfare |
-| | Castles | Knights | Lute plucks, bells, fanfares and a sad trombone |
+|  | Dragons | Dragons | Fire whooshes, wing beats and an epic fanfare |
+|  | Castles | Knights | Lute plucks, bells, fanfares and a sad trombone |
+|  | Pirates | Pirate parrots | Parrot squawks, cannon booms, gold coins and a sea shanty |
+|  | Gnomes | Garden gnomes | A woodland jig on flute, tiny bells and wooden clacks |
+|  | Fairies | Fairies | Twinkles, harp sweeps and a music-box tune |
+|  | Ninjas | Ninjas | Swishes, a gong, taiko drums and a koto melody |
+|  | Monsters | Fuzzy monsters | Boings, stomps, grumbly roars and a goofy marimba |
 | Seasons | Christmas | Snowmen | Sleigh bells and Jingle Bells on chimes |
-| | Easter | Bunnies | Egg taps, birdsong and a flute |
-| | Halloween | Pumpkins | Ghostly ooos, bat squeaks and a spooky organ |
+|  | Easter | Bunnies | Egg taps, birdsong and a flute |
+|  | Halloween | Pumpkins | Ghostly ooos, bat squeaks and a spooky organ |
+|  | Valentine's | Hearts | A music box, heartbeats and little kisses |
+|  | Fireworks | Rockets | Whistling rockets, big bangs and crackles |
+|  | Beach | Crabs | Steel drums, waves and seagulls |
+|  | Snow day | Yetis | Crunchy footsteps, sledge bells and a cosy marimba |
+|  | Lunar New Year | Lanterns | Lion-dance drums, cymbals, gongs and firecrackers |
 | Explore | Space | Aliens | Bloops, lasers, theremin and a lift-off |
-| | Underwater | Octopuses | Bubbles, harp runs and whale song |
+|  | Underwater | Octopuses | Bubbles, harp runs and whale song |
+|  | Ancient Egypt | Mummies | A desert flute, frame drums and shifting sand |
+|  | Wild West | Cowboy cacti | Galloping hooves, a harmonica and ricochets |
+|  | Safari | Lion cubs | Djembe drums, a kalimba and little roars |
+|  | Camping | Tents | A campfire guitar, crackles and crickets |
+|  | Volcano | Volcanoes | Rumbles, bubbling lava, tiki drums and a marimba |
 | Machines | Cars | Cars | Clicks, horns, revs and tyre squeals |
-| | Planes | Planes | Cabin chimes and jet fly-pasts |
-| | Future | Robots | Blips, glitches and synth runs |
+|  | Planes | Planes | Cabin chimes and jet fly-pasts |
+|  | Future | Robots | Blips, glitches and synth runs |
+|  | Trains | Steam engines | Chuffing steam, a train whistle and station chimes |
+|  | Diggers | Diggers | Reversing beeps, engines, a horn and a crash of rubble |
+|  | Fire engines | Fire engines | A two-tone siren, the fire bell and a big horn |
+|  | Submarines | Submarines | Sonar pings, bubbles and a deep-sea hum |
+|  | Arcade | Pixel heroes | Chiptune blips, coin pings and an 8-bit victory tune |
+| Fun | Birthday | Cupcakes | Party poppers, party blowers and a music box |
+|  | Sweets | Wrapped sweets | Wrapper pops, sugar sparkles and a music box |
+|  | Disco | Mirror balls | A four-on-the-floor beat, string stabs and a funky bass |
+|  | Rock band | Guitars | Power chords, drum fills and a cymbal crash |
+|  | Football | Footballs | Referee's whistle, a roaring crowd and a brass chant |
 
 ### Choosing a theme
 
 The setup screen shows the current theme as a card. Tap **Change**, or use **Menu → Change theme**, to open the theme picker:
 
 - **Preview at the top:** the theme drawn in its own colours and fonts, with its character in three moods, a description of its sounds, and a sample leader badge and button.
-- **Group chips:** All, Animals, Fantasy, Seasons, Explore and Machines, plus **Surprise me**.
+- **Group chips:** All, Animals, Fantasy, Seasons, Explore, Machines and Fun, plus **Surprise me**. With 45 themes, the chips are the quickest way in.
 - **Theme cards:** every theme as a card painted in its own colours. Tapping a card previews it and plays its hello sound, without changing anything yet.
 - **Hear it:** plays a sample of that theme's sounds.
 - **Use / Keep:** applies the theme. **×** closes the picker and keeps the current theme.
@@ -129,7 +159,7 @@ site/                      Everything the phone downloads (served as static file
   js/sound.js              Sound engine (phone unlock, recovery), shared instruments, offline renderer for tests
   js/fx.js                 Confetti shapes and flying characters, styled by the theme
   js/art.js                Small shared line icons
-  fonts/                   Self-hosted Fredoka, Nunito, Cinzel, Orbitron and Creepster (SIL OFL, see LICENSE.txt)
+  fonts/                   Self-hosted Fredoka, Nunito, Cinzel, Orbitron, Creepster, Press Start 2P, Rye and Pacifico (SIL OFL, see LICENSE.txt)
   icons/                   App icon (a fan of cards with a rainbow 7): icon.svg is the source, cards-*.png are rendered from it
 server/
   server.js                Zero-dependency Node static server with security headers
@@ -167,6 +197,9 @@ A bust scores 0. When someone has reached the target at the end of a round, the 
 **Adding a theme.**
 1. Copy any file in `site/js/themes/` to `<id>.js`. `kit.js` lists every field.
 2. Register it in `themes/index.js`.
+3. Restart the local server (it builds its list of files at start-up), then check the art in the picker in light and dark.
+
+Helpers in `kit.js`: `face()` for eyes, mouth and blush; `shade(colour, amount)` for darker or lighter tones of the player's colour; `scatter()` to place a motif around a background tile; `randomAvatar()` for flyers.
 
 There's no CSS to write: the palette becomes CSS variables automatically. `npm test` fails until the theme has every piece and its colours pass the contrast check. `tools/check_sounds.py` then confirms its sounds are audible.
 

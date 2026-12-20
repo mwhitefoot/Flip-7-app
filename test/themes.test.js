@@ -12,9 +12,9 @@ const WORDS = ['leader', 'kicker', 'steady', 'ready', 'more', 'deal', 'again'];
 const SFX = ['tap', 'untap', 'chime', 'bust', 'flip7', 'win', 'hello'];
 const balanced = (s) => (s.match(/<svg/g) || []).length === (s.match(/<\/svg>/g) || []).length;
 
-test('15 themes, every group used, unknown ids fall back to cats', () => {
-  assert.equal(THEME_IDS.length, 15);
-  assert.equal(new Set(THEME_IDS).size, 15);
+test('45 themes, every group used, unknown ids fall back to cats', () => {
+  assert.equal(THEME_IDS.length, 45);
+  assert.equal(new Set(THEME_IDS).size, 45);
   for (const g of GROUPS) assert.ok(THEME_IDS.some((id) => THEMES[id].group === g), g);
   assert.equal(themeOf('nope').id, 'cats');
 });
@@ -28,7 +28,7 @@ for (const id of THEME_IDS) {
     for (const w of WORDS) assert.equal(typeof t.words[w], 'string', `${id}.words.${w}`);
     for (const s of SFX) assert.equal(typeof t.sfx[s], 'function', `${id}.sfx.${s}`);
     assert.ok(t.particles.palette.length && t.particles.shapes.length);
-    for (const sh of t.particles.shapes) assert.ok(['heart', 'star', 'spark', 'circle', 'ring', 'diamond', 'hex', 'rect', 'snow', 'egg', 'bat', 'bubble', 'leaf', 'flame'].includes(sh), `${id} shape ${sh}`);
+    for (const sh of t.particles.shapes) assert.ok(['heart', 'star', 'spark', 'circle', 'ring', 'diamond', 'hex', 'rect', 'snow', 'egg', 'bat', 'bubble', 'leaf', 'flame', 'note'].includes(sh), `${id} shape ${sh}`);
   });
   test(`${id}: artwork is well-formed`, () => {
     for (const c of COLORS) for (const mood of ['happy', 'sad', 'wide']) {

@@ -5,7 +5,7 @@
  *   rules.js        game rules and the reducer (pure)
  *   odds.js         deck model and probabilities (pure)
  *   store.js        state, saving on this phone, dispatch(op) + subscribe()
- *   themes/         the 15 themes (art, colours, wording, sounds)
+ *   themes/         the 45 themes (art, colours, wording, sounds)
  *   sound.js, fx.js synthesised sound; confetti and flyers
  *   ui/*.js         one module per screen: setup, board, sheet, theme, settings, win
  *   app.js          this file: render(), effects after each move, menu, header, start-up
